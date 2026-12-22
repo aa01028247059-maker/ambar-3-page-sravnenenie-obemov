@@ -1,0 +1,109 @@
+/* ===== Сборка правок, 22.12.2026: оформление самой сборки. На сайт не переносится. ===== */
+html { scroll-behavior: smooth; }
+body.sborka { padding-top: 0 !important; background: #E9EDF1; }
+body.sborka::before, body.sborka::after { display: none !important; }
+.sb_wrap { max-width: 1464px; margin: 0 auto; background: #E9EDF1; font-family: Manrope, sans-serif; }
+.sb_head { padding: 36px 72px 26px; background: #fff; }
+.sb_kicker { margin: 0 0 10px; color: #D92D2B; font: 700 13px/18px Manrope, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.sb_head h1 { max-width: 1000px; margin: 0; color: #212A33; font: 700 30px/38px Manrope, sans-serif; }
+.sb_sub { max-width: 1000px; margin: 12px 0 0; color: #4B555E; font: 400 15px/23px Manrope, sans-serif; }
+.sb_legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+.sb_legend li { display: flex; align-items: center; gap: 10px; color: #212A33; font: 500 15px/23px Manrope, sans-serif; }
+.sb_toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.sb_toc a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid #C0D9EB; border-radius: 999px; background: #F7FBFD; color: #244B5A; font: 600 14px/20px Manrope, sans-serif; text-decoration: none; }
+.sb_toc a:hover { border-color: #244B5A; }
+.sb_toc a b { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #244B5A; color: #fff; font: 700 13px/26px Manrope, sans-serif; }
+
+.sb_page { padding: 26px 24px 0; }
+main.sb_page.tarifs { margin: 0; padding-top: 26px; }
+.sb_page_title { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #212A33; font: 700 22px/30px Manrope, sans-serif; }
+.sb_page_title span { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #D92D2B; color: #fff; font: 700 17px/34px Manrope, sans-serif; }
+.sb_item { margin: 0 0 22px; background: #fff; border: 1px solid #CFD6DC; border-radius: 16px; overflow: hidden; }
+.sb_item_head { padding: 22px 32px 18px; }
+.sb_num { display: inline-block; margin: 0 0 8px; padding: 2px 12px; border-radius: 999px; background: #EBF5FC; color: #244B5A; font: 700 13px/20px Manrope, sans-serif; }
+.sb_item_head h2 { margin: 0; color: #212A33; font: 700 21px/29px Manrope, sans-serif; }
+.sb_what { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 8px 0 0; padding: 0; list-style: none; color: #4B555E; font: 400 14px/22px Manrope, sans-serif; }
+.sb_what b { color: #212A33; font-weight: 600; }
+.sb_note { max-width: 1140px; margin: 10px 0 0; padding: 10px 16px; border-left: 3px solid #244B5A; border-radius: 0 10px 10px 0; background: #F7FBFD; color: #212A33; font: 400 14px/22px Manrope, sans-serif; }
+.sb_stage { border-top: 1px dashed #B9C3CB; }
+.sb_after { padding: 4px 32px 26px; border-top: 1px dashed #B9C3CB; }
+.sb_small { margin: 0 0 8px; color: #4B555E; font: 600 14px/22px Manrope, sans-serif; }
+.sb_small--place { padding: 12px 32px 10px; }
+.sb_stage .storage_explain { padding-top: 8px; }
+
+/* первый экран тарифов — копия без класса темы first_screen (его стили главной мешали бы) */
+.sb_first { padding: 34px 0 46px; background: #fff; }
+.sb_first .container { display: block; }
+.sb_first_h1 { margin: 0 0 20px; color: #212A33; font: 700 40px/48px Manrope, sans-serif; letter-spacing: -1px; }
+.sb_first_text > div { max-width: 1120px; margin: 0 0 6px; color: #212A33; font: 400 15px/24px Manrope, sans-serif; }
+.sb_first_text > div:nth-child(even) { margin-bottom: 14px; }
+.sb_line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; color: #212A33; font: 600 17px/26px Manrope, sans-serif; }
+.sb_arrow { color: #2DB270; font-size: 20px; }
+/* строка первого экрана, которая остаётся как есть */
+.sb_first_text > .sb_first_keep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0 0; padding: 10px 14px; border: 1px dashed #9AA5AE; border-radius: 10px; color: #212A33; font: 400 15px/24px Manrope, sans-serif; }
+.sb_first_keep .sb_keep { margin-left: 0; }
+.sb_nochange { margin: -6px 32px 22px; padding: 12px 18px; border: 1px dashed #9AA5AE; border-radius: 12px; color: #4B555E; background: #fff; font: 400 14px/22px Manrope, sans-serif; }
+.sb_part { border-top: 1px dashed #B9C3CB; }
+.sb_part:first-child { border-top: 0; }
+.sb_part .sb_small { padding: 14px 32px 0; }
+.sb_foot { padding: 6px 72px 44px; color: #4B555E; font: 400 13px/20px Manrope, sans-serif; }
+
+/* ---- аннотации ---- */
+s.sb_old, .sb_old { padding: 0 3px; text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(217, 45, 43, .8); color: #5F6870; }
+.sb_new { display: inline-block; border: 2px solid #2DB270; border-radius: 8px; padding: 0 8px 1px; background: #F1FBF6; color: #212A33; font-weight: inherit; text-decoration: none; }
+.sb_box { display: inline-block; border: 2px solid #2DB270; border-radius: 10px; padding: 8px 14px 9px; background: #F1FBF6; color: #212A33; }
+.sb_pair { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.sb_h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+mark.sb_add { padding: 0 4px; border-radius: 4px; background: #FFF1A8; color: inherit; box-shadow: inset 0 0 0 1px #E8C24A; }
+.sb_n { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 3px; border-radius: 50%; background: #212A33; color: #fff; font: 700 11px/18px Manrope, sans-serif; font-style: normal; vertical-align: 2px; }
+.sb_keep { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid #B9C3CB; border-radius: 999px; background: #fff; color: #626A73; font: 500 12px/18px Manrope, sans-serif; font-style: normal; vertical-align: middle; white-space: nowrap; }
+.sb_newzone { position: relative; margin: 46px 0 28px; padding: 14px 20px 16px; border-radius: 12px; outline: 2px dashed #2DB270; }
+.sb_newzone .r77_links_row { margin-top: 0; }
+.sb_tag { position: absolute; left: 18px; top: -13px; padding: 2px 12px; border-radius: 999px; background: #2DB270; color: #fff; font: 700 12px/18px Manrope, sans-serif; }
+
+/* ---- место нового блока ---- */
+.sb_place { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; padding: 22px 32px 18px; border-bottom: 1px dashed #B9C3CB; }
+.sb_whole { flex: 0 0 240px; margin: 0; }
+.sb_whole img { display: block; width: 240px; height: auto; border: 1px solid #CFD6DC; border-radius: 10px; }
+.sb_whole figcaption { margin-top: 6px; color: #626A73; font: 500 12px/18px Manrope, sans-serif; text-align: center; }
+.sb_place_right { flex: 1 1 520px; min-width: 0; }
+.sb_place_right img { display: block; max-width: 760px; width: 100%; height: auto; border: 1px solid #CFD6DC; border-radius: 10px; }
+.sb_order { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: sb; }
+.sb_order li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border: 1px solid #CFD6DC; border-radius: 999px; background: #fff; color: #4B555E; font: 500 13px/20px Manrope, sans-serif; counter-increment: sb; }
+.sb_order li::before { content: counter(sb); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #E9EDF1; color: #212A33; font: 700 11px/20px Manrope, sans-serif; }
+.sb_order li.is-new { border-color: #D92D2B; background: #FDEEEE; color: #212A33; font-weight: 700; }
+.sb_order li.is-new::before { content: "★"; background: #D92D2B; color: #fff; }
+
+/* ---- таблица карточек ---- */
+.sb_table { width: 100%; border-collapse: collapse; background: #fff; color: #212A33; font: 400 14px/22px Manrope, sans-serif; }
+.sb_table th, .sb_table td { padding: 9px 12px; border: 1px solid #CFD6DC; text-align: left; vertical-align: top; }
+.sb_table th { background: #F7FBFD; color: #244B5A; font-weight: 700; }
+.sb_table td:first-child { font-weight: 600; }
+
+@media (max-width: 1200px) {
+  .sb_head { padding: 28px 24px 22px; }
+  .sb_item_head, .sb_after { padding-left: 20px; padding-right: 20px; }
+  .sb_place { padding-left: 20px; padding-right: 20px; }
+  .sb_nochange { margin-left: 20px; margin-right: 20px; }
+  .sb_part .sb_small { padding-left: 20px; padding-right: 20px; }
+  .sb_foot { padding: 6px 24px 40px; }
+}
+
+/* ---- Раунд 77 (22.12.2026): страница тарифов ----
+   Подпись объёма в карточке тарифа — над значением, мелким шрифтом, второстепенным цветом текста.
+   Вносится во все карточки тарифов с объёмом (8 карточек). Имена классов r77_* — черновые. */
+.r77_vol { margin: 0 0 2px; font: 500 13px/18px Manrope, sans-serif; color: #626A73; }
+
+/* Три ссылки под карточками блока «Для больших проектов» — на методику и две страницы сравнения */
+.r77_links_row { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 28px 0 0; }
+.r77_links_row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #212A33;
+  font: 600 16px/24px Manrope, sans-serif;
+  text-decoration: none;
+  transition: color .2s;
+}
+.r77_links_row a svg { flex-shrink: 0; color: #D92D2B; }
+.r77_links_row a:hover { color: #D92D2B; }
