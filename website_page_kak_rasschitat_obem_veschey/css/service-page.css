@@ -1,0 +1,3456 @@
+/* =============================================
+   Амбар — шаблон страницы услуги для физических лиц
+   18 блоков по ТЗ («Хранение мотоциклов» — базовая страница;
+   общее ТЗ «Страницы услуг хранения для физических лиц»).
+   В разметке 19 секций: «Другие услуги хранения» стал самостоятельным блоком
+   с заголовком h2 (решение пользователя 07.12.2026), финальный блок — девятнадцатый.
+
+   Один файл на все страницы услуг: страницы отличаются
+   только содержимым index.html.
+
+   Подключать после CSS шаблона страницы (single_service.css) и tokens.css.
+   Классы — snake_case, полными словами, без сокращений (дизайн-система, вопрос 24).
+   Значения только через токены tokens.css: цвета — семантические,
+   отступы и размеры — шкала --sz-*. Исключения: 0, 1px (рамки), проценты.
+
+   Глобальные стили сайта (.faq, .breadcrumbs, .callback_popup, .reviews) не переопределяются —
+   меняется только раскладка этих блоков внутри страницы. Исключений два — кнопка .btn
+   на страницах услуг: её высота (и ширина на ≤640) заданы здесь, см. «Кнопка темы» ниже;
+   и overflow у main — тема задаёт hidden, из-за него не работает закрепление панели.
+   Внимание: тема задаёт p { margin: 15px 0 } и a:not(.btn):hover { color: #d92d2b },
+   поэтому отступы и цвета текста заданы явно.
+   ============================================= */
+
+/* =============================================
+   1. БАЗА
+   ============================================= */
+
+.service_page {
+  color: var(--txt-bas);
+  /* Страховка: слово, которое шире карточки, переносится, а не выходит за её край */
+  overflow-wrap: break-word;
+  /* Тема задаёт main { overflow: hidden } — предок с overflow становится прокручиваемым
+     контейнером, и в нём не работает position: sticky панели «Почему АМБАР». Блоков, которые
+     выходят за main, на странице нет — обрезка не нужна (так же сделано на странице «Услуги») */
+  overflow: visible;
+}
+
+/* Внутри страницы отступы, списки и вид заголовков задаёт шаблон, а не тема */
+.service_page :is(h1, h2, h3, h4, p, ul, ol, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.service_page :is(ul, ol) {
+  list-style: none;
+}
+
+.service_page :is(h1, h2, h3, h4) {
+  color: var(--txt-bas);
+  letter-spacing: 0;
+}
+
+/* Атрибут hidden всегда скрывает, даже если у элемента авторский display: так скрыта нижняя
+   панель, а на ≤975 у неё display: grid. Панель может стоять вне .service_page (при переносе
+   на сайт), поэтому в правиле и она сама, и всё внутри страницы */
+.service_sticky[hidden],
+:is(.service_page, .service_sticky) [hidden] {
+  display: none !important;
+}
+
+.service_visually_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Поток блоков ----------
+   Страница — последовательность блоков: секции с заголовком h2 (первый экран и финал — тоже блоки).
+   Расстояние между блоками задаёт тема — margin секции 125px, на узких экранах 75 и 50;
+   поля соседних секций схлопываются. Поэтому поток — обычный блок без зазора, полей и отступов */
+.service_flow {
+  display: block;
+}
+
+/* ---------- Поток с боковой панелью: 8 + 4 (дизайн-система, 5.3) ----------
+   Несколько блоков подряд идут в левых 8 колонках, в правых 4 едет боковая панель.
+   До 975 px поток остаётся обычным блоком: секции и панель идут друг за другом
+   с отступом темы. Сетка и закрепление панели — в разделе 8 */
+.service_split {
+  display: block;
+}
+
+/* Карточки «Главного об услуге» — в два ряда одной высоты (макет block-2.jpg):
+   каждый ряд — по самому высокому карточному содержимому. С 12.12.2026 блок стоит вне
+   потока с боковой панелью и занимает всю ширину страницы (решение пользователя):
+   раскладка карточек та же — 2 × 2 по 6 колонок, карточки растянуты на всю ширину,
+   специальных правил не нужно */
+.service_facts {
+  grid-auto-rows: 1fr;
+}
+
+/* ---------- Блок: шапка (заголовок, подводка) и содержимое ---------- */
+.service_block {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-title) var(--gap-grid);
+  align-content: start;
+}
+
+.service_block > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Текстовые части блока — не шире 8 колонок (дизайн-система, 5.3) */
+.service_block > :is(.service_block_head, .service_note, .service_checklist, .service_dots) {
+  grid-column: span 8;
+}
+
+.service_block_head {
+  display: grid;
+  gap: var(--gap-lead);
+  align-content: start;
+}
+
+.service_block_head h2 {
+  font: var(--fw-bd) var(--txt-h2) var(--font-family);
+}
+
+/* Подводка под h2. На страницах услуг — 18 по макету block-3.jpg (в дизайн-системе, 3.2, — 20).
+   Насыщенность 500: во всех макетах страниц услуг обычный текст — Medium (описания, подводки, пункты,
+   примечания); проверено 04.12.2026 по ширине строк и толщине штриха против canvas */
+.service_lead {
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+  color: var(--txt-bas);
+}
+
+.service_subtitle {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_caption {
+  font: var(--fw-rg) var(--txt-cap) var(--font-family);
+  color: var(--txt-sub);
+}
+
+/* Тело блока: части содержимого, между которыми нужен больший зазор */
+.service_block_body {
+  display: grid;
+  gap: var(--gap-stack);
+}
+
+/* В теле блока есть подблоки с заголовком h3 — их отделяет от содержания блока
+   и друг от друга --marg-blk (дизайн-система, 4.2) */
+.service_block_body--subblocks {
+  gap: var(--marg-blk);
+}
+
+/* ---------- Сетка 12 колонок (дизайн-система, 5.2) ---------- */
+.service_page .grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-grid);
+}
+
+.service_page .grid > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+
+/* ---------- Иконки: рисунок вставлен в разметку из файлов assets/svg/icons/, цвет — из контекста ----------
+   В файлах заливка currentColor, поэтому цвет иконки — это цвет текста (color) элемента или его контекста.
+   Масками не пользуемся: Chrome и Edge не показывают SVG-маски у страницы, открытой с диска (file://) */
+.service_icon,
+.service_messenger_icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--sz-icn-sm);
+  height: var(--sz-icn-sm);
+}
+
+.service_icon--arrow {
+  color: var(--icn-scnd);
+}
+
+/* Галочка (24). Цвет вторичный; в панели «Почему АМБАР» его задаёт контекст */
+.service_icon--check {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: var(--icn-scnd);
+}
+
+/* Крупная галочка (24). Цвет здесь не задан: его задаёт контекст, в котором стоит иконка */
+.service_icon--check-lg {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+}
+
+.service_icon--info {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: var(--icn-sys-inf);
+}
+
+/* ---------- Ссылки ----------
+   В абзацах и списках — ссылка внутри текста; отдельные ссылки-действия —
+   обычный текст, при наведении красный (дизайн-система, 7.2) */
+.service_page p a {
+  color: var(--txt-scnd);
+  text-decoration: underline;
+  text-underline-offset: var(--sz-4xs);
+  transition: color var(--transition);
+}
+
+.service_page p a:hover {
+  color: var(--txt-scnd-hov);
+}
+
+/* Ссылка-стрелка страниц услуг (дизайн-система, 7.2): текст 18 полужирный и стрелка 24 в 16 от текста —
+   одна на всех местах страницы (пользователь, 06.12.2026; размеры — из макета block-11,12,13.jpg):
+   в рядах ссылок, у «Все отзывы» и «Все услуги хранения». Стрелка — цвета текста, при наведении уходит
+   вперёд (блок наведения). Боковые поля — зона нажатия; в ряду ссылок они снимаются (текст с края колонки) */
+.service_link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--gap-xs);
+  padding: var(--pad-xs) var(--pad-md);
+  border-radius: var(--rad-bttn);
+  color: var(--txt-bas);
+  text-decoration: none;
+  font: var(--fw-bd) var(--txt-bd-md) var(--font-family);
+  transition: color var(--transition);
+}
+
+.service_link .service_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: inherit;
+  transition: transform var(--transition-transform);
+}
+
+.service_page :is(.service_link, .service_trust_list a, .service_help_links a):hover,
+.service_page .service_article_card:hover .service_article_card_more {
+  color: var(--txt-prim-hov);
+}
+
+/* Ряд ссылок-стрелок (обязательные ссылки общего ТЗ, А3.2): в строку, между ссылками — 48
+   (пользователь, 04.12.2026; на странице «Услуг» в таком же ряду 24), между строками — 8;
+   текст с края колонки, а вид ссылки — общий (.service_link: стрелка 24 в 16 от текста, цвета текста,
+   сдвигается при наведении). Отступ до ряда — --gap-title до текста: поле ссылки компенсируется
+   отрицательным отступом */
+.service_links_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-3xs) var(--gap-3xl);
+  margin-top: calc(var(--gap-title) - var(--gap-stack) - var(--pad-xs));
+  margin-bottom: calc(-1 * var(--pad-xs));
+}
+
+.service_links_row .service_link {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* ---------- Контекстная ссылка на статью (общее ТЗ, A3.2; тексты и адреса — B16, 07.12.2026) ----------
+   Предложение внутри блока ведёт на статью блога. Ссылка внутри текста — дизайн-система, 7.2
+   (правило .service_page p a: цвет --txt-scnd, подчёркивание); кегль — как у подводки блока.
+   В панели подготовки предложение стоит за списком через зазор блока; в блоке передачи — ближе
+   к списку способов (--gap-md, как между пунктами списка): читается продолжением списка */
+.service_context_link {
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+.service_transfer_options + .service_context_link {
+  margin-top: calc(var(--gap-md) - var(--gap-title));
+}
+
+/* ---------- Кнопки в ряд ---------- */
+.service_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+}
+
+/* ---------- Кнопка темы на страницах услуг ---------- */
+/* Высота темы складывается из полей и строки текста: 54, на ≤1200 — 44. Здесь она задана явно
+   и одна на всех ширинах — --sz-bttn (56, токен только для страниц услуг); меняются только
+   минимальная высота и интерлиньяж текста (у кнопок всегда --lh-sm). Поля, цвета и радиус — темы */
+.service_page .btn,
+.service_sticky .btn {
+  min-height: var(--sz-bttn);
+  line-height: var(--lh-sm);
+}
+
+/* =============================================
+   2. ПЕРВЫЙ ЭКРАН
+   ============================================= */
+
+/* Текст и кнопки — 7 колонок, фотография — 5. Сверху — отступ темы от хлебных крошек
+   (то же правило, что у темы для первого экрана: 24).
+   Кнопки первого экрана (решение пользователя 08.12.2026, для всех страниц услуг): главная —
+   «Задать вопрос в MAX», основная .btn темы без иконки (иконка — только в остальных кнопках
+   помощника, уточнение пользователя 09.12.2026); вторичная .btn_grey — «Заказать звонок», открывает
+   общую форму сайта #callback-popup (раздел 6). Своих правил кнопкам не нужно */
+.service_hero {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-grid);
+  align-items: start;
+  margin-top: var(--marg-page);
+}
+
+/* Зазора нет: расстояния между частями разные и заданы у самих частей (по макету block-1.jpg) */
+.service_hero_text {
+  grid-column: span 7;
+  display: grid;
+  align-content: start;
+}
+
+/* Заголовок и два текста — один контейнер, зазор 8 */
+.service_hero_intro {
+  display: grid;
+  gap: var(--gap-lead);
+  justify-items: start;
+}
+
+.service_hero h1 {
+  font: var(--fw-bd) var(--txt-h1) var(--font-family);
+}
+
+/* Тексты первого экрана: первый — на ступень крупнее второго, оба средней насыщенности */
+.service_hero_lead {
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+.service_hero_details {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+/* Пункты с галочкой — стойком между текстом и кнопками. Строка высотой с иконку,
+   интерлиньяж текста — как у интерфейсовых элементов. Цвет галочки задаёт контекст (--icn-scnd).
+   Отступ — с родителем: сброс списков страницы (.service_page ul) сильнее одного класса */
+.service_hero_text > .service_chips {
+  display: grid;
+  gap: var(--gap-xs);
+  justify-items: start;
+  margin-top: var(--gap-xl);
+}
+
+.service_chips li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+  line-height: var(--lh-sm);
+}
+
+.service_chips .service_icon--check-lg {
+  color: var(--icn-scnd);
+}
+
+.service_hero_actions {
+  display: grid;
+  gap: var(--gap-xs);
+  justify-items: start;
+  margin-top: var(--gap-xl);
+}
+
+/* Строка «Уже есть личный кабинет? Войти» — под кнопками. Текст до «Войти» статичный;
+   интерактивно только слово «Войти»: цвет вторичной ссылки, насыщенность sb, при наведении —
+   её hover (правило в блоке hover ниже). Левый край строки совпадает с подписью кнопки (поля кнопки — темы, 24) */
+.service_page .service_hero_login {
+  padding-left: var(--pad-lg);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_page .service_hero_login a {
+  color: var(--txt-scnd);
+  text-decoration: none;
+  font-weight: var(--fw-sb);
+  transition: color var(--transition);
+}
+
+/* Фотография целиком: ширина колонки, высота — по пропорциям снимка */
+.service_hero_photo {
+  grid-column: span 5;
+}
+
+.service_hero_photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--rad-crd);
+}
+
+/* =============================================
+   3. ОБЩИЕ ЧАСТИ БЛОКОВ
+   ============================================= */
+
+/* ---------- Карточка ----------
+   На страницах услуг — по макету block-2.jpg (03.12.2026): заголовок h3 22, описание — 18, насыщенность 500.
+   Радиус — 12, как в дизайн-системе (вопрос 6): в макете было 8, это ошибка — пользователь
+   поправил макет (03.12.2026) */
+.service_card {
+  display: grid;
+  gap: var(--gap-3xs);
+  align-content: start;
+  padding: var(--pad-crd);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_card h3 {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_card p {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+.service_card .service_caption {
+  color: var(--txt-sub);
+  font: var(--fw-rg) var(--txt-cap) var(--font-family);
+}
+
+/* ---------- Карточка с фото (макет block-5,6.jpg): фото во всю ширину сверху и скруглено
+   углами карточки, тело — с полями --pad-crd-sm. Пропорция фото 8 : 3 — высота 240 в карточке
+   шириной 640 (дизайн-система, 8); кадрирование — по технике ---------- */
+.service_card--photo {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.service_card_media {
+  aspect-ratio: 8 / 3;
+}
+
+.service_card_media picture {
+  display: block;
+  height: 100%;
+}
+
+.service_card_media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.service_card--moto .service_card_media img {
+  object-position: 50% 56%;
+}
+
+.service_card--mototeh .service_card_media img {
+  object-position: 50% 60%;
+}
+
+.service_card_body {
+  display: grid;
+  gap: var(--gap-3xs);
+  align-content: start;
+  padding: var(--pad-crd-sm);
+}
+
+/* В карточке с фото текст — основного цвета (по макету), а не приглушённый */
+.service_card--photo p {
+  color: var(--txt-bas);
+}
+
+/* ---------- Карточка с иконкой (макет block-7.jpg, 04.12.2026): тонированная, без рамки.
+   Иконка стоит слева от заголовка, по его центру; текст начинается с края заголовка —
+   на 16 px, как в макете. Цвет иконки задаёт контекст — --icn-bas ---------- */
+.service_card.service_card--icon {
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  grid-template-areas:
+    "icon title"
+    ". text";
+  align-items: center;
+  gap: var(--gap-2xs);
+  padding: var(--pad-crd) var(--pad-crd) var(--pad-crd) var(--pad-crd-sm);
+  background: var(--bg-alt);
+  border: 0;
+}
+
+.service_card--icon > .service_icon {
+  grid-area: icon;
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: var(--icn-bas);
+}
+
+.service_card--icon h3 {
+  grid-area: title;
+}
+
+/* В карточке с иконкой текст — основного цвета (по макету) и на размер меньше обычного описания */
+.service_card--icon p {
+  grid-area: text;
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* ---------- Секция с фоном ---------- */
+.service_band {
+  padding: var(--pad-band);
+  background: var(--bg-alt);
+  border-radius: var(--rad-crd);
+}
+
+/* ---------- Фото с подписью ---------- */
+.service_photo {
+  display: grid;
+  gap: var(--gap-3xs);
+  align-content: start;
+}
+
+.service_photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_photo figcaption {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-cap) var(--font-family);
+}
+
+/* Фото во всю высоту ряда — рядом со схемой-потоком (макет block-5,6.jpg) */
+.service_photo--fill {
+  align-content: stretch;
+}
+
+.service_photo--fill picture {
+  display: block;
+  height: 100%;
+}
+
+.service_photo--fill img {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* Пояснение с термином (макет block-5,6.jpg): термин — жирный. Текст плашки — 16 / 500 основным цветом —
+   стандарт card-help (22.12.2026, пользователь; дизайн-система, записи 112 и 119): по макету и до 22.12 было 18.
+   Термин и ссылки сохраняют свою насыщенность и вид */
+.service_note.service_note--term p {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_note--term strong {
+  font-weight: var(--fw-bd);
+}
+
+/* Примечание под содержанием блока: 18, приглушённый текст */
+.service_remark {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+/* ---------- Информационная плашка (дизайн-система, 7.4) ---------- */
+.service_note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-2xs);
+  padding: var(--pad-2xs) var(--pad-xs);
+  background: var(--bg-sys-inf);
+  border-radius: var(--rad-crd);
+}
+
+.service_note p {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* ---------- Список с галочками ----------
+   На страницах услуг — по макету block-4.jpg: текст 20, насыщенность 500, между пунктами --gap-xs */
+.service_checklist {
+  display: grid;
+  gap: var(--gap-xs);
+  align-content: start;
+}
+
+.service_checklist li {
+  display: flex;
+  gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+/* Галочка — по центру первой строки */
+.service_checklist .service_icon {
+  margin-top: var(--gap-4xs);
+}
+/* ---------- 7. Схема-поток: тонированный контейнер «схема + фото» (снимки Figma пользователя
+   13.12.2026: 1300 × 432, радиус 12, без полей). Схема — в левых 6 колонках (640): шаги по центру
+   колонки, над ними и под ними 20; фото — в правых 6 колонках (640), прижато к верхнему, правому
+   и нижнему краю контейнера, его углы скругляет контейнер. Высота ряда — по шагам. До 13.12.2026
+   у контейнера были поля 20 со всех сторон, а фото стояло внутри с рамкой и своим радиусом ---------- */
+.service_page .grid.service_reception_row {
+  background: var(--bg-alt);
+  border-radius: var(--rad-crd);
+  overflow: hidden;
+}
+
+/* Отступы вокруг шагов — у самой колонки шагов: карточка схемы по центру высоты ряда */
+.service_page .service_reception_row > .service_steps {
+  padding: var(--pad-crd) 0;
+}
+
+/* Фото в контейнере — без рамки и своего радиуса */
+.service_reception_row .service_photo img {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Шаги потока: вертикальный ряд «плашка → стрелка», по центру высоты своей колонки */
+.service_steps {
+  display: grid;
+  gap: var(--gap-3xs);
+  align-content: start;
+}
+
+.service_steps--flow {
+  align-content: center;
+}
+
+.service_step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-3xs);
+}
+
+/* Плашка шага: поля 16 со всех сторон, высота — по содержимому (пользователь, 04.12.2026;
+   в макете block-5,6.jpg высота 68 — получается сама: 16 + строка 34 + рамки 2) */
+.service_step_box {
+  max-width: 100%;
+  padding: var(--pad-crd-sm);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-bttn);
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+  text-align: center;
+}
+
+.service_steps--flow .service_icon--arrow-down {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: var(--icn-prim);
+}
+
+/* ---------- 9. Способы передачи (макет block-8.jpg, 04.12.2026): слева пункты с точкой,
+   тонированная плашка и карточка помощника в ряд, справа фото с подписью по центру ---------- */
+.service_transfer {
+  gap: var(--gap-title-lg) var(--gap-grid);
+}
+
+.service_transfer_row {
+  align-items: start;
+}
+
+.service_transfer_column {
+  display: grid;
+  gap: var(--gap-title);
+  align-content: start;
+}
+
+.service_transfer_options {
+  display: grid;
+  gap: var(--gap-md);
+}
+
+/* Точка стоит в колонке шириной с иконку (24), по центру строки заголовка; текст — через 8 */
+.service_transfer_options li {
+  display: grid;
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  gap: var(--gap-2xs) var(--gap-3xs);
+  align-items: start;
+}
+
+.service_transfer_options li::before {
+  content: "";
+  grid-row: 1;
+  grid-column: 1;
+  place-self: center;
+  width: var(--sz-3xs);
+  height: var(--sz-3xs);
+  border-radius: 50%;
+  background: var(--txt-scnd);
+}
+
+.service_transfer_options h3 {
+  grid-column: 2;
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_transfer_options p {
+  grid-column: 2;
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+/* Плашка-предупреждение: фон bg-alt, текст основного цвета (в макете — без иконки) */
+.service_note.service_note--alt {
+  padding: var(--pad-xs);
+  background: var(--bg-alt);
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* Карточка помощника в ряд: подпись и две кнопки одной ширины. До карточки — 40 (--gap-2xl),
+   поэтому отступ больше зазора колонки */
+.service_transfer_column > .service_messenger {
+  margin-top: calc(var(--gap-2xl) - var(--gap-title));
+}
+
+.service_messenger.service_messenger--inline {
+  justify-self: stretch;
+  gap: var(--gap-xs);
+  padding: var(--pad-2xs) var(--pad-crd);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_messenger--inline > span:first-child {
+  margin-right: var(--gap-3xs);
+}
+
+/* Кнопки — группой: когда рядом с подписью для обеих не хватает места, уходят на следующую
+   строку вместе и делят её поровну. Группа — сетка из двух равных колонок не уже каждой
+   из кнопок: пока рядом с подписью не помещаются две равные, группа не сжимается и целиком
+   переходит вниз (там она ведёт себя как строка помощника — см. «До 975 px») */
+.service_messenger_buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(auto, 1fr));
+  flex: 1 1 0;
+  gap: var(--gap-xs);
+  min-width: max-content;
+}
+
+/* Фото с подписью по центру, без рамки (по макету) */
+.service_photo.service_photo--plain img {
+  border: 0;
+}
+
+.service_photo--plain figcaption {
+  text-align: center;
+}
+
+/* ---------- Карточка-ссылка с фото (макет blocks.jpg, 07.12.2026): фото со страницы услуги сверху,
+   21 : 10, кадр по центру, скруглено углами карточки; ниже — строка «заголовок h3 — стрелка»
+   с полями --pad-crd. Стрелка — цвета текста; при наведении карточка краснеет целиком
+   и приподнимается на --hover-lift — так же, как карточки задач на главной (пользователь, 07.12.2026).
+   Строка заголовка занимает остаток высоты: карточки ряда одной высоты, и когда в соседней
+   заголовок переносится на две строки, фото не растягивается, а строка встаёт по центру ---------- */
+.service_link_card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  text-decoration: none;
+  transition: border-color var(--transition), box-shadow var(--transition), color var(--transition), transform var(--transition-transform);
+}
+
+.service_link_card_media {
+  aspect-ratio: 21 / 10;
+}
+
+.service_link_card_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-grid);
+  padding: var(--pad-crd);
+}
+
+.service_link_card_title {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+/* Заголовок карточки-ссылки — цвета ссылки (при наведении краснеет вместе со стрелкой);
+   у общих заголовков страницы свой цвет, он сильнее наследования */
+.service_page .service_link_card h3 {
+  color: inherit;
+}
+
+.service_link_card .service_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: inherit;
+}
+
+/* ---------- Помощник (общее ТЗ, А2): карточка помощника в ряд (блок «Как передать мотоцикл»),
+   кнопки в мобильной панели; карточки помощника — .service_questions (раздел 3) ---------- */
+/* Telegram и MAX — вторичные кнопки темы .btn_grey; своих видов кнопок здесь нет.
+   Исключение одна — главная кнопка первого экрана (раздел 2): помощник в MAX основной .btn.
+   Иконка мессенджера — внутри кнопки, размер как у иконок в кнопках (--sz-icn-md) */
+.service_messenger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-self: start;
+  gap: var(--gap-2xs);
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_messenger_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+}
+
+/* =============================================
+   4. БЛОКИ
+   ============================================= */
+
+/* ---------- 4–5. Стоимость и состав услуги: боковая панель потока — «Почему АМБАР» и «Есть вопросы?» ----------
+   Обе карточки — связка .service_split_sticky в панели потока .service_split (макеты block-2.jpg
+   и Frame 2085660892.jpg); закрепление задаёт поток (раздел 8). Заголовки не h2: панель
+   сопровождает два блока страницы — стоимости и состава (с 12.12.2026; до 12.12 — три,
+   начиная с «Главное об услуге») */
+.service_split_sticky {
+  display: grid;
+  gap: var(--gap-grid);
+  align-content: start;
+}
+
+.service_trust {
+  display: grid;
+  gap: var(--gap-lg);
+  padding: var(--pad-pnl);
+  background: var(--bg-alt);
+  border-radius: var(--rad-crd);
+}
+
+.service_trust_title {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_trust_list {
+  display: grid;
+  gap: var(--gap-2xs);
+}
+
+.service_trust_list li {
+  display: flex;
+  gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* Галочка — по центру первой строки; цвет фирменный, красный */
+.service_trust_list .service_icon {
+  margin-top: var(--gap-4xs);
+  color: var(--icn-prim);
+}
+
+.service_trust_list a {
+  color: var(--txt-bas);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+/* «Почему АМБАР» перед отзывами — самостоятельная полоса (общее ТЗ, A8; макет пользователя 13.12.2026):
+   без заголовка и галочек, четыре факта-ссылки в ряд, каждый — две строки по центру колонки (переносы —
+   в разметке, <br>). Фон и радиус — общие для панели. Поля: сверху и снизу --pad-band (40 на макете),
+   по бокам --pad-xl, между колонками --gap-xl — при этих значениях на 1440 центры колонок совпадают
+   с макетом (та же сетка, что поля 16 без зазора). Текст пункта — общий для списка (--txt-bd-sm +
+   --fw-md). Перестроение ряда — раздел 8 */
+.service_trust--band {
+  padding: var(--pad-band) var(--pad-xl);
+}
+
+.service_trust--band .service_trust_list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap-xl);
+  row-gap: var(--gap-lg);
+  text-align: center;
+}
+
+/* Пункт — блок, а не ряд «галочка + текст»: текст по центру колонки; min-width — иначе колонки ряда
+   не делят ширину поровну */
+.service_trust--band .service_trust_list li {
+  display: block;
+  min-width: 0;
+}
+
+/* «Есть вопросы?» — карточка помощника (общее ТЗ, А2): заголовок и две кнопки во всю ширину
+   карточки (макет Frame 2085660892.jpg). Telegram и MAX — вторичные кнопки темы .btn_grey
+   (главная кнопка первого экрана — единственное исключение, раздел 2) */
+.service_questions {
+  display: grid;
+  gap: var(--gap-lg);
+  padding: var(--pad-crd);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_questions_title {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_questions_buttons {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+.service_questions .btn {
+  width: 100%;
+}
+
+/* ---------- 4. Стоимость (макет block-3.jpg) ---------- */
+/* Блоку нужно больше воздуха, чем остальным (пользователь, 03.12.2026): от подводки
+   до таблицы — --gap-title-lg, от таблицы со сносками до кнопки — --gap-stack-lg */
+.service_price {
+  gap: var(--gap-title-lg) var(--gap-grid);
+}
+
+.service_price .service_block_body {
+  gap: var(--gap-stack-lg);
+}
+
+/* ---------- 6. Принимаемая техника (макет block-5,6.jpg): примечание — под карточками через 32 ---------- */
+.service_accepted .service_remark {
+  margin-top: calc(var(--gap-title) - var(--gap-grid));
+}
+
+/* ---------- 7. Приём и фотофиксация (макет block-5,6.jpg): подводка → содержание 48,
+   пояснение → подпись 32 ---------- */
+.service_reception {
+  gap: var(--gap-title-lg) var(--gap-grid);
+}
+
+.service_page .grid.service_reception_notes {
+  row-gap: var(--gap-title);
+}
+
+.service_price_terms {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+/* Строки таблицы: без рамок по бокам, у каждой строки — линия снизу */
+.service_table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+.service_table td {
+  padding: var(--gap-xs) 0;
+  border-bottom: 1px solid var(--brdr-dvdr);
+  vertical-align: middle;
+}
+
+/* Первая колонка — 34,5 % ширины, как в макете: «Дополнительные работы» идёт одной строкой */
+.service_table td:first-child {
+  width: 34.5%;
+}
+
+/* Значения — полужирные (решение пользователя 03.12.2026) */
+.service_table td:last-child {
+  font-weight: var(--fw-sb);
+}
+
+/* Таблица «Пример расчёта» (общее ТЗ, A9 и B16 — без цен, тариф персональный) — по макету пользователя
+   09.12.2026 (block.jpg). Стоит в карточке: рамка и радиус карточки, линии строк идут от края до края.
+   Текст строк — 16, значения в строках не выделены; строка «Итого» — 20 полужирный, как значения
+   таблицы порядка расчёта. Обёртка обрезает углы таблицы по радиусу карточки */
+.service_table_card {
+  overflow: hidden;
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_table.service_table--compare {
+  table-layout: fixed;
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* Поля ячеек — 16; «Самопривоз» и «Доставка «АМБАР»» — по центру колонок. Насыщенность всех
+   ячеек задаётся явно (500): браузер по умолчанию делает th жирным (700), а общее правило таблиц
+   «последняя ячейка — полужирная» задевало бы третью колонку (пользователь, 09.12.2026: текст
+   таблицы и заголовки колонок — не жирные) */
+.service_table.service_table--compare th,
+.service_table.service_table--compare td {
+  padding: var(--pad-crd-sm);
+  border-bottom: 1px solid var(--brdr-dvdr);
+  vertical-align: middle;
+  text-align: center;
+  font-weight: var(--fw-md);
+}
+
+.service_table.service_table--compare th {
+  padding-bottom: var(--gap-2xs);
+  color: var(--txt-sub);
+}
+
+/* Первая колонка — от левого края; справа её тексту оставлено 24: «Скидка за оплату сразу» переносится,
+   как в макете */
+.service_table.service_table--compare th:first-child,
+.service_table.service_table--compare tbody td:first-child {
+  padding-right: var(--pad-lg);
+  text-align: left;
+}
+
+/* Ширины при table-layout: fixed задаёт строка заголовков: позиция — 25 %, «Самопривоз» — 36 %,
+   «Доставка «АМБАР»» — остальные 39 % (в макете 215 / 310 / 335 из 860) */
+.service_table.service_table--compare th:first-child {
+  width: 25%;
+}
+
+.service_table.service_table--compare th:nth-child(2) {
+  width: 36%;
+}
+
+/* Последняя строка таблицы — без линии: ниже строка «Итого» */
+.service_table.service_table--compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Строка «Итого»: тонирована во всю ширину карточки и стоит вплотную к таблице — без отступа
+   (пользователь, 09.12.2026; в макете над строкой была белая полоса 16). Поля — как у ячеек,
+   текст — по центру */
+.service_table.service_table--compare tfoot td {
+  border-bottom: 0;
+  background: var(--bg-alt);
+  font: var(--fw-sb) var(--txt-bd-lg) var(--font-family);
+}
+
+.service_footnotes {
+  display: grid;
+  gap: var(--gap-2xs);
+}
+
+.service_footnotes li {
+  display: flex;
+  gap: var(--gap-2xs);
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* Точка-маркер — того же цвета, что и текст сноски */
+.service_footnotes li::before {
+  content: "";
+  flex-shrink: 0;
+  width: var(--sz-4xs);
+  height: var(--sz-4xs);
+  margin: var(--gap-2xs) 0 0 var(--gap-3xs);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Подблоки блока стоимости (макет block.jpg, 09.12.2026): между заголовком, текстами и таблицей — 12 */
+.service_price .service_subblock {
+  gap: var(--gap-2xs);
+}
+
+/* Текст-ориентир подблока «Пример расчёта» (общее ТЗ, B16) — кегль подводки */
+.service_price_guide {
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+  color: var(--txt-bas);
+}
+
+/* До карточки таблицы вместо зазора подблока — 24 */
+.service_price_example .service_table_card {
+  margin-top: calc(var(--gap-lg) - var(--gap-2xs));
+}
+
+/* ---------- 5. Что входит в хранение: подблок «Дополнительные работы» (макет block-4.jpg) ---------- */
+/* Подблок с заголовком h3: от содержания блока его отделяет --marg-blk (задан телом блока) */
+.service_subblock {
+  display: grid;
+  gap: var(--gap-xs);
+  align-content: start;
+}
+
+/* С разделительной линией: линия — посередине отступа --marg-blk, то есть за 32 до подблока */
+.service_subblock--divided {
+  position: relative;
+}
+
+.service_subblock--divided::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 1px;
+  margin-bottom: calc((var(--marg-blk) - 1px) / 2);
+  background: var(--brdr-dvdr);
+}
+
+.service_bullets {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+/* Точка стоит там, где галочка чек-листа (колонка иконки), текст — на одной линии с его текстом */
+.service_bullets li {
+  display: flex;
+  gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+.service_bullets li::before {
+  content: "";
+  flex-shrink: 0;
+  width: var(--sz-3xs);
+  height: var(--sz-3xs);
+  margin: var(--gap-2xs) calc((var(--sz-icn-md) - var(--sz-3xs)) / 2) 0;
+  border-radius: 50%;
+  background: var(--txt-scnd);
+}
+
+/* ---------- 3а. Почему бокс нельзя сравнивать со складом (10.12.2026, решение пользователя) ----------
+   Самостоятельный блок сразу после «Главное об услуге» (с 12.12.2026). Собран из готовых элементов
+   страницы: шапка с подводкой, две карточки с фото (на фото — плашка-подпись), таблица без
+   карточки, плашка-подсказка, примечание и ряд ссылок. Подблок «Как сравнить цены честно» снят
+   пользователем 13.12.2026: блок вышел длинным, такой подблок будет на отдельной странице.
+   Обязателен на каждой странице услуг (дополнение к общему ТЗ —
+   tz/tz_ambar_dopolnenie_otlichie-ot-boksa.md) */
+
+/* Фото в карточках блока — 3 : 2 вместо 8 : 3 (снимки пользователя 11.12.2026, 1248 × 832): на них
+   показаны примерные размеры бокса и мотоцикла, кадр не обрезается — пропорция файла совпадает
+   с пропорцией места фото. Место фото — опорная точка для плашки-подписи */
+.service_card--tall .service_card_media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+}
+
+/* Плашка-подпись на фото — бейдж на фото (дизайн-система, 7.4): в левом верхнем углу снимка, белая,
+   с тенью. Отступ от наружного края карточки 8 (карточка рамкой 1 px охватывает фото, поэтому от
+   фото — 7), поля 8 × 4 (пользователь, 11.12.2026), текст --txt-cap-tight + --fw-md --txt-bas.
+   Селектор с .service_card: иначе общее правило текста карточки (.service_card p) задаёт 18 и --txt-sub.
+   Плашка не шире фото: на узком экране текст переносится на две строки */
+.service_card .service_card_label {
+  position: absolute;
+  top: calc(var(--gap-3xs) - 1px);
+  left: calc(var(--gap-3xs) - 1px);
+  max-width: calc(100% - var(--gap-3xs) * 2);
+  padding: var(--pad-4xs) var(--pad-3xs);
+  background: var(--bg-surf-bas);
+  border-radius: var(--rad-bdg);
+  box-shadow: var(--shadow-card);
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-cap-tight) var(--font-family);
+}
+
+/* Подблок с заголовком h3 стоит прямо в теле блока: от шапки его отделяет --marg-blk
+   (дизайн-система, 4.2); внутри — 24 до таблицы, таблица занимает всю ширину блока.
+   До 13.12.2026 здесь был и второй подблок — «Как сравнить цены честно» (снят пользователем) */
+.service_compare > .service_subblock {
+  margin-top: calc(var(--marg-blk) - var(--gap-title));
+}
+
+.service_compare_table {
+  gap: var(--gap-lg);
+}
+
+/* Примечание «Гараж рядом с домом…» — под синей плашкой-подсказкой (пользователь, 13.12.2026),
+   как плашка в 8 колонках; до примечания и после него — зазор сетки блока (--gap-title) */
+.service_compare > .service_remark {
+  grid-column: span 8;
+}
+
+/* Ряд ссылок стоит прямо в теле блока, где зазор сетки 32, а отступ ряда рассчитан на зазор 48
+   (раздел 3): сверху остаётся только компенсация поля ссылки — до текста ссылки, как и раньше, 32 */
+.service_compare > .service_links_row {
+  margin-top: calc(-1 * var(--pad-xs));
+}
+
+/* Таблица сравнения — без карточки (пользователь, 11.12.2026: «убери обводку и отступы от краёв.
+   Сделай во всех столбцах левое выравнивание»): обёртки-карточки в разметке нет, у ячеек нет полей
+   по бокам — линии строк идут от края до края блока, текст всех колонок — от левого края. Первой
+   колонке справа остаётся 24, чтобы название строки не подходила к значению. Запись тремя классами:
+   перекрыть поля таблицы «Пример расчёта» на узких экранах (блоки «до 1200 px» и «от 775 до 975 px») */
+.service_table.service_table--compare.service_table--plain th,
+.service_table.service_table--compare.service_table--plain td {
+  padding-right: 0;
+  padding-left: 0;
+  text-align: left;
+}
+
+.service_table.service_table--compare.service_table--plain :is(th, td):first-child {
+  padding-right: var(--pad-lg);
+}
+
+/* ---------- 10. Порядок оформления (макет block-9.jpg, 04.12.2026): полоса во всю ширину окна.
+   Поэтому в разметке поток блоков закрывается до неё и открывается снова после ---------- */
+.service_order {
+  padding: var(--pad-band) 0;
+  background: var(--bg-alt);
+}
+
+/* Слева — шаги: белые карточки без рамки, в каждой иконка-цифра и текст по центру высоты.
+   Иконки-цифры — файлы пользователя (assets/svg/icons/icn-numb-*.svg) ---------- */
+.service_order_steps {
+  display: grid;
+  gap: var(--gap-xs);
+  align-content: start;
+}
+
+.service_order_step {
+  display: grid;
+  grid-template-columns: var(--sz-icn-lg) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-lg);
+  padding: var(--pad-lg) var(--pad-crd-sm);
+  background: var(--bg-surf-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_order_step > .service_icon {
+  width: var(--sz-icn-lg);
+  height: var(--sz-icn-lg);
+  color: var(--icn-bas);
+}
+
+.service_order_step p {
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+/* Справа — карточка с кнопкой (во всю ширину карточки) и пояснением: на размер меньше
+   описания карточки. Карточка не тянется на высоту шагов */
+.service_order_row {
+  align-items: start;
+}
+
+.service_order_side p {
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+/* ---------- 11. Личный кабинет (макет block-10.jpg, 04.12.2026): текст в 5 колонках, по центру
+   высоты скриншота; скриншот в 7 колонках. Номера на скриншоте нарисованы в самой картинке,
+   в легенде — такие же зелёные номера ---------- */
+.service_cabinet_layout {
+  align-items: center;
+}
+
+.service_cabinet_text {
+  display: grid;
+  gap: var(--gap-title);
+  align-content: center;
+}
+
+.service_legend {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+.service_legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+/* Номер в легенде: круг 32 × 32 (фиксированный), фон зелёный — как номера на скриншоте;
+   цифра 20 полужирная по центру круга (--txt-number-sm, 04.12.2026) */
+.service_pin {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--sz-xl);
+  height: var(--sz-xl);
+  border-radius: 50%;
+  background: var(--bg-trtia);
+  color: var(--txt-onclr);
+  font: var(--fw-bd) var(--txt-number-sm) var(--font-family);
+}
+
+.service_screenshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+/* ---------- 12–14. Подготовка, возврат и договор (макет block-11,12,13.jpg, 04.12.2026) ----------
+   Список-точки в тонированной панели: текст как у чек-листа (20, насыщенность 500, между пунктами
+   --gap-xs); точка стоит в колонке иконки 24 (по центру), текст пункта — на одной линии с текстом
+   чек-листа */
+.service_dots {
+  display: grid;
+  gap: var(--gap-xs);
+  align-content: start;
+}
+
+.service_dots li {
+  display: grid;
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  column-gap: var(--gap-2xs);
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+
+.service_dots li::before {
+  content: "";
+  justify-self: center;
+  width: var(--sz-3xs);
+  height: var(--sz-3xs);
+  margin-top: var(--gap-2xs);
+  border-radius: 50%;
+  background: var(--txt-scnd);
+}
+
+/* В панели сетка уже: колонки считаются внутри полей 40, и восемь из них — 807 px, а подводке
+   в макете нужно 942 px от края. Текстовые части панели — 9 колонок (910 px) */
+.service_preparation > :is(.service_block_head, .service_dots, .service_context_link) {
+  grid-column: span 9;
+}
+
+/* Ряд из двух блоков — «Как забрать мотоцикл» и «Условия хранения и ответственность».
+   Ряд — невидимый контейнер: сетка блока. Каждый блок — 6 колонок с полями --pad-crd (внутри 600
+   на 1440 px), между блоками 20 по сетке. Отступы темы у вложенных секций сняты в сетке (правило
+   в медиа-блоке «от 976 px»): ряд один, отступ темы — у контейнера. Заголовок и подводка — в шапке
+   блока: так заголовок получает строку 48 px, а не интерлиньяж темы (1,2). До 975 px контейнер
+   перестаёт быть сеткой: блоки идут столбиком с отступом темы между ними (медиа-блок «до 975 px») */
+.service_pair > .service_pair_block {
+  padding: var(--pad-crd);
+}
+
+/* Продолжение блока документов: пояснение (8 колонок), ссылки и дата. От ряда до пояснения —
+   --gap-title-lg, дальше --gap-title; поле ссылки 16 даёт 48 от текста до текста */
+.service_pair_body {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-title) var(--gap-grid);
+  margin-top: calc(var(--gap-title-lg) - var(--gap-title));
+}
+
+.service_pair_body > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.service_pair_body > .service_note {
+  grid-column: span 8;
+}
+
+/* Подпись крупнее обычной: 16 (выделенная строка блока возврата по макету), насыщенность обычная */
+.service_caption.service_caption--large {
+  font: var(--fw-rg) var(--txt-bd-sm) var(--font-family);
+}
+
+/* Ряд ссылок-стрелок продолжения встаёт в сетку без своих отступов ряда; стрелка 24 и зазор 16 —
+   общие для всех рядов ссылок (правила ряда — раздел 3) */
+.service_pair_body > .service_links_row {
+  margin: 0;
+}
+
+/* ---------- 15. Отзывы: блок темы, вписан в ритм страницы ---------- */
+.service_reviews {
+  display: grid;
+  gap: var(--gap-title);
+}
+
+/* Лента отзывов шире экрана и прокручивается — на каждом уровне вложенности
+   обёртки могут сжиматься уже её, иначе лента растягивает блок */
+.service_reviews :is(.reviews_top, .service_block_body, .reviews_slider_sliders, .swiper) {
+  min-width: 0;
+}
+
+.service_reviews .reviews_top,
+.service_reviews .reviews_slider_sliders {
+  margin: 0;
+}
+
+/* Ссылки блока — ряд ссылок-стрелок: «Все отзывы», затем «Оставить отзыв на Яндекс Картах»
+   (общее ТЗ, A8; пользователь, 09.12.2026). Ряд стоит в теле блока после ленты, и своих отступов
+   ряда у него нет: расстояние от ленты до текста ссылки складывается из зазора тела и поля
+   ссылки — так же стояла одна ссылка «Все отзывы». Между ссылками — зазор ряда (48) */
+.service_reviews .service_links_row {
+  margin: 0;
+}
+
+/* ---------- 16. FAQ ---------- */
+.service_faq .faq_items {
+  margin-top: 0; /* заголовок раздела — в шапке блока, а не внутри .faq */
+}
+
+/* Вопрос в теме — строка «текст + значок "+"» (flex). Тексту разрешено сжиматься: колонка
+   текста — minmax(0, 1fr), знак — auto, между ними отступ темы. Слово переносится целиком:
+   перенос по слогам выключен (пользователь, 13.12.2026: «если слово не поместилось на строчке,
+   перенеси его целиком»), посреди слова разрыва нет — overflow-wrap: normal. До 13.12 вопросу
+   был разрешён перенос по слогам из-за неразрывных кусков типографа («Принимаете ли вы мотоцикл,"),
+   шире строки на 320 px; теперь типограф не склеивает частицу «ли», «же», «бы» со следующим
+   словом, и вопрос переносится по словам */
+.service_faq .faq_item h3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+/* Ответ из нескольких частей — вопрос о сравнении аренды гаража и хранения на складе
+   (пользователь, 12.12.2026; ответ переписан 13.12.2026): вводный абзац и нумерованный список
+   из трёх пунктов. Между частями — 20, как в теме между абзацами ответа (--gap-md).
+   Список — .service_faq_steps (role="list"), пункт — .service_faq_step (role="listitem"):
+   текст пункта — абзацы <p>, поэтому кегль, интерлиньяж и цвет у них те же, что у абзацев
+   ответа темы, без чисел темы (пункты <li> внутри ответа тема оформляет по-своему — мельче
+   и с линиями, поэтому список собран из абзацев). Первая строка пункта — сетка «колонка
+   номера 24 + текст», номер — цифра с точкой тем же шрифтом, что текст; для скринридеров
+   он скрыт — порядок пунктов задают роли. Продолжение пункта (формула и два варианта) —
+   абзацы с отступом текста пункта, между ними --gap-xs. Запись с родителем: базовое правило
+   шаблона обнуляет поля абзацев и пересиливает запись одним классом.
+   Колонка ряда — minmax(0, 1fr): ряд не растягивается широким неразрывным куском текста
+   (типограф клеит короткие слова; на 320–330 px кусок «слова = слова» в формуле растягивал
+   список за рамку ответа) — длинный кусок рвётся правилом переноса страницы */
+.service_faq .faq_item_content_top > * + * {
+  margin-top: var(--gap-md);
+}
+
+.service_faq_steps,
+.service_faq_step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-xs);
+}
+
+.service_faq_step > .service_faq_step_text {
+  display: grid;
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  column-gap: var(--gap-2xs);
+}
+
+.service_faq_step > p + p {
+  padding-left: calc(var(--sz-icn-md) + var(--gap-2xs));
+}
+
+/* Номера пунктов — одной ширины (цифры с табличным набором), чтобы текст пунктов стоял в одну колонку */
+.service_faq_step_num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Колонка вопросов — связка «Не нашли ответ?» и «Справочный центр» (пользователь, 04.12.2026).
+   Карточка помощника — .service_questions (раздел 3); закрепление — в медиа-блоке «от 976 px» */
+.service_faq_side {
+  display: grid;
+  gap: var(--gap-grid);
+  align-content: start;
+}
+
+/* «Справочный центр» — карточка с той же рамкой, фоном, радиусом и полями, что у «Не нашли ответ?»
+   выше (пользователь, 06.12.2026); внутри — перечень ссылок-строк, как каталог услуг на странице «Услуг»
+   (пользователь, 04.12.2026): текст слева, стрелка справа, под строкой линия. Текст — --txt-bd-md + --fw-md
+   по указанию пользователя (в каталоге — 16); поля строки — --pad-3xs (в каталоге 10: в шкале токенов десятки нет) */
+.service_help {
+  display: grid;
+  gap: var(--gap-xs);
+  padding: var(--pad-crd);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+}
+
+.service_help_title {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+.service_help_links {
+  display: grid;
+}
+
+.service_help_links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2xs);
+  padding: var(--pad-3xs) 0;
+  border-bottom: 1px solid var(--brdr-dvdr);
+  color: var(--txt-bas);
+  text-decoration: none;
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+  transition: color var(--transition);
+}
+
+.service_help_links .service_icon {
+  color: inherit;
+  transition: transform var(--transition-transform);
+}
+
+/* ---------- 17. Карточка статьи (макет blocks.jpg, 07.12.2026) ----------
+   Карточка — ссылка целиком: фото статьи сверху (7 : 4), тело с полями --pad-crd — заголовок h3,
+   первый абзац статьи не длиннее трёх строк и строка «Читать →» с датой последнего обновления статьи
+   (пользователь, 07.12.2026; не дата публикации).
+   Под заголовок резервировано три строки: короткий заголовок стоит по центру этой зоны,
+   поэтому текст и нижняя строка во всех карточках ряда — на одной высоте.
+   От заголовка до текста 12, а не 8 как в макете: строки с интерлиньяжем дизайн-системы короче
+   (37,4 и 30,6 вместо 38 и 32), с 12 строки текста и низ карточки сходятся с макетом в пределах 2 px.
+   При наведении карточка приподнимается на --hover-lift — так же, как карточки задач на главной
+   (пользователь, 07.12.2026): тень и подъём, у стрелки «Читать» — сдвиг вперёд ---------- */
+.service_article_card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-bas);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  text-decoration: none;
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition-transform);
+}
+
+.service_article_card_media {
+  aspect-ratio: 7 / 4;
+}
+
+/* Фото сверху во всю ширину карточки — общее для карточки статьи и карточки-ссылки с фото */
+.service_article_card_media picture,
+.service_link_card_media picture {
+  display: block;
+  height: 100%;
+}
+
+.service_article_card_media img,
+.service_link_card_media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Тело карточки занимает остаток высоты (карточки ряда одной высоты) */
+.service_article_card_body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2xs);
+  padding: var(--pad-crd);
+}
+
+.service_article_card_title {
+  display: grid;
+  align-content: center;
+  min-height: calc(3em * var(--lh-lg));
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+/* Начало статьи обрезается до трёх строк с многоточием */
+.service_article_card_text {
+  display: -webkit-box;
+  flex-shrink: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+/* Нижняя строка прижата к низу карточки; от текста до неё — не меньше --gap-lg
+   (зазор тела 12 и ещё 12 поля строки; в макете около 23) */
+.service_article_card_foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-2xs);
+  margin-top: auto;
+  padding-top: var(--gap-2xs);
+}
+
+/* «Читать →» — вид ссылки-стрелки (7.2): 20 полужирный, стрелка 24 в 16 от текста */
+.service_article_card_more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  color: var(--txt-bas);
+  font: var(--fw-bd) var(--txt-bd-lg) var(--font-family);
+  transition: color var(--transition);
+}
+
+.service_article_card_more .service_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: inherit;
+  transition: transform var(--transition-transform);
+}
+
+/* Дата последнего обновления статьи (дата «modified» записи) — как дата обновления страницы (.service_caption) */
+.service_article_card_date {
+  color: var(--txt-sub);
+  font: var(--fw-rg) var(--txt-cap) var(--font-family);
+  white-space: nowrap;
+}
+
+/* ---------- 19. Финальное оформление (макет block.jpg, 07.12.2026) ----------
+   Слева — тонированная панель на 8 колонках: заголовок с подводкой (зазор --gap-lead, как у шапки
+   любого блока) и через --gap-xl ряд кнопок .service_actions. Справа на 4 колонках — карточка
+   помощника: тот же компонент, что «Есть вопросы?» в боковой панели (раздел 3), с подписью
+   «Остались вопросы? Напишите в» и кнопками .btn_grey с иконкой и подписью. Обе части прижаты
+   к верхнему краю ряда, высота — по содержимому (в макете панель на 3 px выше: у подводки интерлиньяж 32,
+   здесь — токена, 30,6). До 975 px панель и карточка — друг под другом (раздел 8) ---------- */
+.service_final_row {
+  align-items: start;
+}
+
+.service_final_panel {
+  display: grid;
+  gap: var(--gap-xl);
+  align-content: start;
+}
+
+/* =============================================
+   5. МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ (общее ТЗ, А6)
+   ============================================= */
+
+.service_sticky {
+  display: none;
+}
+
+/* Кнопки помощника в панели — .btn_grey с одной иконкой (без подписи — только здесь, общее ТЗ, А2):
+   при полях темы и общей высоте кнопки выходят квадратом 56 × 56 */
+
+/* =============================================
+   6. ОБЩАЯ ФОРМА САЙТА «ЗАКАЗАТЬ ЗВОНОК»
+   ============================================= */
+
+/* Своей формы на страницах услуг нет (решение пользователя 08.12.2026): кнопки «Заказать звонок»
+   (первый экран), «Получить расчёт…» (блок стоимости) и «Задать вопрос» (финальный блок) открывают
+   общее окно сайта #callback-popup — одно поле телефона. Адрес и Fancybox — в разметке
+   (href="#callback-popup" data-fancybox data-type="inline"), окно открывает тема. Вид окна
+   и его полей задаёт тема: стили страницы его не трогают */
+
+/* =============================================
+   7. ФОКУС И ДВИЖЕНИЕ
+   ============================================= */
+
+.service_page :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brdr-tab);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+
+  .service_page .service_hero_login a:hover {
+    color: var(--txt-scnd-hov);
+  }
+
+  /* Карточка-ссылка и карточка статьи при наведении: рамка, тень и подъём на --hover-lift —
+     как у карточек задач на главной (пользователь, 07.12.2026) */
+  .service_link_card:hover {
+    border-color: var(--brdr-act-hov);
+    box-shadow: var(--shadow-card);
+    color: var(--txt-prim-hov);
+    transform: var(--hover-lift);
+  }
+
+  /* Стрелка ссылки-стрелки уходит вперёд за текстом — во всех местах страницы */
+  .service_page .service_link:hover .service_icon {
+    transform: translateX(var(--sz-4xs));
+  }
+
+  /* Стрелка строки «Справочного центра» уходит вперёд за текстом — как в каталоге «Услуг» */
+  .service_help_links a:hover .service_icon {
+    transform: translateX(var(--sz-4xs));
+  }
+
+  /* Стрелка «Читать» в карточке статьи уходит вперёд за текстом — как у ссылок-стрелок */
+  .service_page .service_article_card:hover .service_article_card_more .service_icon {
+    transform: translateX(var(--sz-4xs));
+  }
+
+  .service_article_card:hover {
+    border-color: var(--brdr-act-hov);
+    box-shadow: var(--shadow-card);
+    transform: var(--hover-lift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .service_page *,
+  .service_page *::before,
+  .service_page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Подъём карточек при наведении — движение, при уменьшении анимации его нет (тень и цвет остаются;
+     так же на главной) */
+  .service_link_card:hover,
+  .service_article_card:hover {
+    transform: none;
+  }
+
+  .service_help_links .service_icon {
+    transition: none;
+  }
+}
+
+/* =============================================
+   8. АДАПТИВ (дизайн-система, 5.4)
+   ============================================= */
+
+/* ---------- От 641 px: элементы раскладки занимают целое число колонок ---------- */
+@media (min-width: 641px) {
+
+  /* Фото рядом со схемой-потоком растянуто на высоту схемы и не влияет на неё: высоту ряда задаёт
+     колонка шагов, фото кадрируется (04.12.2026, когда плашки шагов стали ниже — иначе высоту ряда
+     задаёт пропорция файла фото). Для этого рисунок вынут из потока и растянут по фигуре,
+     а фигура — ряду сетки. На ≤640 фото в своём ряду, в естественной пропорции */
+  .service_photo--fill {
+    position: relative;
+  }
+
+  .service_photo--fill picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .service_photo--fill img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .service_page .grid > .span-3 {
+    grid-column: span 3;
+  }
+
+  .service_page .grid > .span-4 {
+    grid-column: span 4;
+  }
+
+  .service_page .grid > .span-5 {
+    grid-column: span 5;
+  }
+
+  .service_page .grid > .span-6 {
+    grid-column: span 6;
+  }
+
+  .service_page .grid > .span-7 {
+    grid-column: span 7;
+  }
+
+  .service_page .grid > .span-8 {
+    grid-column: span 8;
+  }
+}
+
+/* ---------- От 976 px: поток с боковой панелью — сетка 8 + 4, панель закрепляется ---------- */
+@media (min-width: 976px) {
+
+  .service_split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap-grid);
+  }
+
+  /* Блоки — в левых 8 колонках, по одному в ряду. Отступ темы между ними остаётся —
+     это нижнее поле каждой секции; верхние поля обнулены, потому что в сетке поля
+     соседних секций не схлопываются. У последней секции нет и нижнего поля: панель
+     должна остановиться на её нижней границе, а отступ до следующего блока задаёт
+     уже его собственное поле темы */
+  .service_split > section {
+    grid-column: span 8;
+    margin-top: 0;
+  }
+
+  .service_split > section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  /* В потоке блок занимает 8 колонок, и его шапка со списками — всю ширину блока */
+  .service_split .service_block > :is(.service_block_head, .service_note, .service_checklist, .service_dots) {
+    grid-column: 1 / -1;
+  }
+
+  /* Панель — в правых 4 колонках, на всю высоту двух блоков — стоимости и состава */
+  .service_split_side {
+    grid-column: 9 / -1;
+    grid-row: 1 / span 2;
+    min-width: 0;
+  }
+
+  /* Связка начинается от верхнего края заголовка «Сколько стоит хранение мотоцикла» — панель
+     стоит в том же ряду сетки, что и первый блок потока (решение пользователя, 12.12.2026).
+     До 12.12.2026 первым блоком потока было «Главное об услуге», и панель начиналась на уровне
+     его карточек — отступ задавала невидимая строка .service_split_side::before */
+
+  /* Связка закрепляется под шапкой сайта (дизайн-система, 9) и едет, пока не дойдёт до низа
+     потока — конца блока «Что входит в хранение»; нижняя граница у неё — низ «Есть вопросы?».
+     Работает, потому что у main страницы overflow: visible (раздел 1). Если связка выше окна,
+     top меняет скрипт страницы (service-page.js): вниз — пока низ «Есть вопросы?» не коснётся
+     низа окна, вверх — пока «Почему АМБАР» не встанет под шапкой */
+  .service_split_sticky {
+    position: sticky;
+    top: var(--marg-sticky);
+  }
+
+  /* Карточка с кнопкой в блоке оформления закрепляется под шапкой, пока не доедет нижним краем
+     до низа последнего шага (пользователь, 04.12.2026). Закрепление ограничено ячейкой сетки,
+     в которой стоит карточка, а высоту ряда задаёт колонка шагов */
+  .service_order_side {
+    position: sticky;
+    top: var(--marg-sticky);
+  }
+
+  /* Колонка вопросов — связка «Не нашли ответ?» + «Справочный центр» — закрепляется под шапкой и едет,
+     пока низ «Справочного центра» не доедет до низа последнего вопроса (пользователь, 04.12.2026).
+     Закрепление ограничено ячейкой сетки, в которой стоит колонка; высоту ряда задаёт список вопросов
+     (у последнего вопроса нет нижнего поля), поэтому низ связки останавливается на его нижней границе.
+     Колонка не растянута на высоту ряда — иначе закрепляться нечему. Если связка выше окна, top меняет
+     скрипт страницы (service-page.js) — как у связки потока */
+  .service_faq_side {
+    position: sticky;
+    top: var(--marg-sticky);
+    align-self: start;
+  }
+
+  /* Ряд из двух блоков: каждый — 6 колонок, между ними 20 по сетке (макет block-11,12,13.jpg).
+     Отступы темы у секций внутри сетки сняты: ряд один, отступ темы — у контейнера */
+  .service_pair > .service_pair_block {
+    grid-column: span 6;
+    margin: 0;
+  }
+}
+
+/* ---------- До 1200 px: блок стоимости уже — у таблицы «Пример расчёта» другие доли колонок;
+     «Почему АМБАР» перед отзывами — два ряда по два ---------- */
+@media (max-width: 1200px) {
+
+  /* В блоке 631–780 px средней колонке нужен запас под неразрывный кусок типографа «по габаритам × 6 мес.»
+     (на 16 px это 165 px): позиция — 22 %, «Самопривоз» — 37 %. Поля ячеек по бокам — 12, у первой
+     колонки справа — тоже: иначе тексты не помещаются */
+  .service_table.service_table--compare th,
+  .service_table.service_table--compare td {
+    padding-right: var(--pad-2xs);
+    padding-left: var(--pad-2xs);
+  }
+
+  .service_table.service_table--compare th:first-child,
+  .service_table.service_table--compare tbody td:first-child {
+    padding-right: var(--pad-2xs);
+  }
+
+  .service_table.service_table--compare th:first-child {
+    width: 22%;
+  }
+
+  .service_table.service_table--compare th:nth-child(2) {
+    width: 37%;
+  }
+
+  /* Таблица порядка расчёта: на 1090–1200 px «Дополнительные работы» идёт одной строкой и почти
+     соприкасается со значением — у первой колонки поле справа 20 */
+  .service_price_terms .service_table td:first-child {
+    padding-right: var(--gap-md);
+  }
+
+  /* «Почему АМБАР» перед отзывами — два ряда по два */
+  .service_trust--band .service_trust_list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- От 641 до 774 px: таблице сравнения блока «Почему бокс нельзя сравнивать…»
+     нужна более широкая первая колонка ---------- */
+@media (min-width: 641px) and (max-width: 774px) {
+
+  /* Первой колонке нужен запас под неразрывный кусок типографа «Как контролируется» (на 16 px это
+     157 px): при 22 % колонка 137–166 px, а с полем справа 24 для текста остаётся 113–142 —
+     слово рвётся посреди. Пользователь, 13.12.2026: слово, не поместившееся в строке, переносится
+     целиком. Запас в 31 % — на случай запасного шрифта (шире на 2 %) и полосы прокрутки.
+     Таблица без карточки — только эта (у «Примера расчёта» свои доли) */
+  .service_table.service_table--compare.service_table--plain th:first-child {
+    width: 31%;
+  }
+
+  .service_table.service_table--compare.service_table--plain th:nth-child(2) {
+    width: 32%;
+  }
+}
+
+/* ---------- От 775 до 975 px: блок стоимости идёт на всю ширину — у таблицы «Пример расчёта»
+     основные доли колонок и поле первой колонки как на десктопе ---------- */
+@media (min-width: 775px) and (max-width: 975px) {
+
+  .service_table.service_table--compare th:first-child {
+    width: 25%;
+  }
+
+  .service_table.service_table--compare th:nth-child(2) {
+    width: 36%;
+  }
+
+  .service_table.service_table--compare th:first-child,
+  .service_table.service_table--compare tbody td:first-child {
+    padding-right: var(--pad-lg);
+  }
+
+  /* Поля ячеек — как на десктопе */
+  .service_table.service_table--compare th,
+  .service_table.service_table--compare td {
+    padding-right: var(--pad-crd-sm);
+    padding-left: var(--pad-crd-sm);
+  }
+}
+
+/* =============================================
+   9. СТРАНИЦЫ С ТАРИФАМИ ЗА ОБЪЁМ (общее ТЗ, A7)
+   Добавлено на странице «Сезонное хранение вещей», 13.12.2026; карточки тарифов и панель под ними —
+   по макету пользователя Frame 2085660949.jpg, 14.12.2026 (кадр 860 px = блок стоимости в 8 колонок
+   на 1440, то есть 1:1)
+   ============================================= */
+
+/* Карточки тарифов в подблоке «Сколько места займут вещи» блока стоимости: три в ряд по 4 колонки.
+   Собраны из карточки страницы (.service_card) и кнопки темы. Строки карточки сверху вниз: название
+   (резерв две строки, короткое — по центру зоны) → «до N м³» с серой подписью → число коробок со
+   значком → «Что помещается» (занимает остаток высоты: цена и кнопка стоят на одной высоте во всех
+   карточках ряда) → цена → кнопка. Отступы между строками — по макету, через margin-top строки.
+   Строки карточек одного ряда — общие (subgrid): как бы ни переносился текст в одной карточке,
+   в остальных он остаётся на той же высоте */
+.service_tariff {
+  position: relative;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  row-gap: 0;
+}
+
+/* Поля карточки по макету — 20 от наружного края (включая рамку 1 px): у обычной карточки страницы
+   20 внутри рамки. Разница в 2 px ширины текста решает, помещается ли строка «Коляска, коробка
+   игрушек,» в одну строку, как в макете */
+.service_card.service_tariff {
+  padding-right: calc(var(--pad-crd) - 1px);
+  padding-left: calc(var(--pad-crd) - 1px);
+}
+
+/* Отступы подблоков блока стоимости: ориентир → карточки 24, карточки → панель про коробку 24,
+   таблица → текст о составе стоимости 16, текст → ряд ссылок 24.
+   Зазор между рядами карточек — общий зазор сетки, как между остальными карточками страницы
+   (пользователь, 15.12.2026: между карточками «обязательно должен быть такой же, как и между
+   другими карточками, на всех адаптивах»). Рядов бывает два и больше: от 641 до 1200 px карточки
+   идут по две, на странице B10 — четыре тарифа двумя рядами и на широком экране. Внутри карточки
+   зазор строк снят её собственным правилом (row-gap: 0 у .service_tariff — под сетка), поэтому
+   строки карточек одного ряда остаются на одной высоте; до 15.12.2026 зазор ряда был нулевым
+   на всех широких экранах и его возвращали только на ≤640 px — второй ряд «прилипал» к первому */
+.service_price_volume .service_tariffs {
+  margin-top: calc(var(--gap-lg) - var(--gap-2xs));
+  row-gap: var(--gap-grid);
+}
+
+@supports (grid-template-rows: subgrid) {
+
+  .service_tariff {
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Название тарифа: резерв двух строк (интерлиньяж — из токена), короткое — по центру зоны */
+.service_tariff h3 {
+  display: grid;
+  align-content: center;
+  min-height: calc(2em * var(--lh-lg));
+}
+
+/* Отметка тарифа, который подходит услуге страницы: плашка на зелёном фоне, как номер-круг легенды.
+   Стоит вне потока в самом верхнем левом углу карточки, без отступов от края: закрывает рамку
+   карточки (−1 px — ширина рамки), левый верхний угол плашки скруглён по карточке (радиус карточки),
+   правый нижний — 8, остальные прямые (пользователь, 14.12.2026; до этого — в 8 px от угла карточки,
+   со скруглением 4 по всем углам). Есть только у отмеченной карточки */
+.service_card .service_tariff_mark {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  max-width: calc(100% + 1px);
+  padding: var(--pad-4xs) var(--pad-3xs);
+  border-radius: var(--rad-crd) 0 var(--rad-sm) 0;
+  background: var(--bg-trtia);
+  color: var(--txt-onclr);
+  font: var(--fw-sb) var(--txt-cap-tight) var(--font-family);
+}
+
+/* «до N м³» — 26 полужирных; рядом, по базовой линии, серая подпись «объёма вещей».
+   На узкой карточке подпись переходит на свою строку */
+.service_card .service_tariff_volume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--gap-2xs);
+  row-gap: var(--gap-4xs);
+  margin-top: var(--gap-xs);
+  color: var(--txt-bas);
+  font: var(--fw-bd) var(--txt-number-lg) var(--font-family);
+}
+
+.service_card .service_tariff_volume_note {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-cap-tight) var(--font-family);
+}
+
+/* Число коробок «Амбар» — со значком коробки (24, красный основной); значок — по центру первой строки
+   (на узкой карточке текст переносится, значок остаётся у первой строки) */
+.service_card .service_tariff_boxes {
+  display: flex;
+  align-items: start;
+  gap: var(--gap-3xs);
+  margin-top: var(--gap-3xs);
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_card .service_tariff_boxes .service_icon,
+.service_price .service_tariff_note > .service_icon {
+  flex: none;
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: var(--icn-prim);
+}
+
+/* Отступ значка до середины строки текста: строка минус значок, пополам (1lh — строка того же кегля) */
+.service_card .service_tariff_boxes .service_icon {
+  margin-top: calc((1lh - var(--sz-icn-md)) / 2);
+}
+
+/* Карточка без строки коробок (тариф «По обмеру», страница B2): пустой элемент держит ряд —
+   строки всех карточек ряда остаются на одной высоте */
+.service_card .service_tariff_boxes:empty {
+  min-height: calc(var(--lh-xl) * 1em);
+}
+
+/* «Что помещается»: серая подпись, под ней текст карточки основным цветом */
+.service_tariff_body {
+  display: grid;
+  gap: var(--gap-4xs);
+  align-content: start;
+  margin-top: var(--gap-md);
+}
+
+.service_card .service_tariff_label {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_card .service_tariff_text {
+  color: var(--txt-bas);
+}
+
+/* Цена — 26 полужирных, «/мес» тем же кеглем */
+.service_card .service_tariff_price {
+  margin-top: var(--gap-lg);
+  color: var(--txt-bas);
+  font: var(--fw-bd) var(--txt-number-lg) var(--font-family);
+}
+
+.service_tariff .btn {
+  width: 100%;
+  margin-top: var(--gap-lg);
+}
+
+/* Панель под карточками: значок коробки и две строки — размер коробки «Амбар» основным цветом
+   и оговорка об обмерах серым; вторая строка стоит под текстом первой, с отступом колонки значка */
+.service_price .service_tariff_note {
+  display: grid;
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  grid-template-areas:
+    "icon line"
+    ". caption";
+  align-items: start;
+  column-gap: var(--gap-2xs);
+  row-gap: var(--gap-3xs);
+  margin-top: calc(var(--gap-lg) - var(--gap-2xs)); /* вместе с зазором подблока (12) — 24, как в макете */
+  padding: var(--pad-crd-sm);
+  border-radius: var(--rad-crd);
+  background: var(--bg-alt);
+}
+
+.service_price .service_tariff_note > .service_icon {
+  grid-area: icon;
+  margin-top: calc((1lh - var(--sz-icn-md)) / 2); /* по центру первой строки текста */
+}
+
+/* строке текста и значку — один шрифт: тогда 1lh значка равен высоте строки текста,
+   и значок встаёт по центру именно первой строки (цвет значка остаётся акцентным) */
+.service_price .service_tariff_note_line,
+.service_price .service_tariff_note > .service_icon {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+.service_price .service_tariff_note > .service_icon {
+  color: var(--icn-prim);
+}
+
+.service_price .service_tariff_note_caption {
+  grid-area: caption;
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+}
+
+.service_price_example .service_table_card + p {
+  margin-top: var(--gap-4xs);
+}
+
+.service_price_example .service_links_row {
+  margin-top: var(--gap-lg);
+}
+
+/* «Пример расчёта» с ценами: в первой колонке — позиция вместе с расчётом («Хранение: тариф … × 6 мес.»),
+   в двух других — только суммы, поэтому первая колонка шире, чем в таблице с формулами.
+   Правило стоит после медиа-блоков раздела 8 и действует на всех ширинах от 641 px.
+   Таблица с формулами вместо цен (персональный тариф; класс service_table--formula в разметке) под правило
+   не попадает и остаётся с ширинами шаблона страницы мотоциклов: позиция — 25 %, «Самопривоз» — 36 %,
+   «Доставка «АМБАР»» — 39 % (пользователь, 15.12.2026: «поправь ширину колонок, возьми со страницы мотоцикла») */
+.service_price_example .service_table--compare:not(.service_table--formula) th:first-child {
+  width: 40%;
+}
+
+.service_price_example .service_table--compare:not(.service_table--formula) th:nth-child(2) {
+  width: 26%;
+}
+
+/* Заглушка фото в карточках блока «Почему ячейку нельзя сравнивать с хранением на складе» — до съёмки
+   (дополнение к общему ТЗ, раздел 2): тонированное поле во всю площадь фото с подписью, что будет
+   на снимке */
+.service_card--tall .service_placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  gap: var(--gap-xs);
+  padding: var(--pad-crd);
+  background: var(--bg-alt);
+  color: var(--txt-sub);
+  text-align: center;
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+
+/* ---------- Блок «Что можно передать»: фото видно целиком по высоте — пропорция места фото равна
+     пропорции файлов фото блока (3 : 2, 1024 × 683), кадр не обрезается; вместо 8 : 3, а на ≤640 —
+     вместо 2 : 1 (пользователь, 14.12.2026: «увеличь высоту фото, чтобы оно по высоте было видно
+     полностью»). Селектор с .service_page — перекрыть мобильное правило пропорции ---------- */
+.service_page .service_accepted .service_card_media {
+  aspect-ratio: 3 / 2;
+}
+
+/* ---------- До 1200 px: карточки узкие (текст 155–210 px) — серая подпись всегда под числом,
+     во всех карточках ряда одинаково (в строке она помещается не в каждой карточке) ---------- */
+@media (max-width: 1200px) {
+
+  .service_card .service_tariff_volume {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- От 641 до 1200 px: карточки тарифов — по две в ряду (третья — во втором ряду). Трём
+     карточкам в ряду здесь не хватает ширины: плашка «Подходит для этой услуги» переносится на две
+     строки и наезжает на заголовок, длинное слово цены («Индивидуально», страница B2) не помещается
+     и растягивает страницу (сплошной проход по ширинам, 14.12.2026) ---------- */
+@media (min-width: 641px) and (max-width: 1200px) {
+
+  .service_page .grid.service_tariffs > .service_tariff {
+    grid-column: span 6;
+  }
+}
+
+/* ---------- До 640 px: карточки тарифов — столбиком, во всю ширину; подпись снова в строке с числом;
+     карточки «Главного об услуге» — каждая по высоте своего содержимого ---------- */
+@media (max-width: 640px) {
+
+  .service_page .grid > .service_tariff.span-4 {
+    grid-column: span 12;
+  }
+
+  .service_card .service_tariff_volume {
+    flex-direction: row;
+    align-items: baseline;
+  }
+
+  /* заголовок — с верха карточки (карточки столбиком, строки соседних сверять не нужно);
+     карточке с плашкой — запас над заголовком, чтобы не наехать на плашку */
+  .service_tariff h3 {
+    min-height: 0;
+    align-content: start;
+  }
+
+  .service_tariff--marked h3 {
+    padding-top: var(--gap-lg);
+  }
+
+  /* «Главное об услуге»: карточки столбиком — каждая по высоте своего содержимого (пользователь,
+     14.12.2026: «в мобильной версии карточки по высоте должны быть hug (по контенту)»). На 641 px
+     и ширее строки остаются равной высоты — карточки ряда 2 × 2 одной высоты */
+  .service_facts {
+    grid-auto-rows: auto;
+  }
+}
+
+/* ---------- До 975 px: потоки в одну колонку; ряд из 4 — два ряда по 2 ---------- */
+@media (max-width: 975px) {
+
+  .service_page .grid > :is(.span-3, .span-6) {
+    grid-column: span 6;
+  }
+
+  /* Ряд из 3 карточек — столбец (дизайн-система, 5.4): карточки-ссылки и карточки статей
+     (макет blocks.jpg, 07.12.2026). До 03.12.2026 карточки-ссылки стояли в ряд до 641 px:
+     на 641–722 карточка была уже длинного слова, и стрелка вылезала за край экрана */
+  .service_page .grid > :is(.service_link_card, .service_article_card).span-4 {
+    grid-column: span 12;
+  }
+
+  .service_block > :is(.service_block_head, .service_note, .service_checklist, .service_dots, .service_context_link) {
+    grid-column: 1 / -1;
+  }
+
+  /* Блок «Почему бокс…»: примечание под плашкой — на всю ширину, как остальные текстовые части */
+  .service_compare > .service_remark {
+    grid-column: 1 / -1;
+  }
+
+  /* Порядок оформления: шаги и карточка с кнопкой — друг под другом; кнопка и текст
+     пояснения занимают всю ширину карточки. Селектор с .service_page .grid — перекрыть
+     правила «от 641 px», которые дают шагам 8 колонок, а карточке 4 */
+  .service_page .grid.service_order_row > * {
+    grid-column: 1 / -1;
+  }
+
+  .service_hero_text,
+  .service_hero_photo {
+    grid-column: 1 / -1;
+  }
+
+  /* Блок вопросов — как на телефоне (пользователь, 06.12.2026): сначала вопросы на всю ширину,
+     под ними карточка «Не нашли ответ?» со «Справочным центром». До 06.12 на 641–975 блок стоял
+     в две колонки: связка была 196–300 px шириной, и заголовок со строками в ней переносились.
+     Селектор с .service_page .grid — перекрыть правила «от 641 px» (8 и 4 колонок) */
+  .service_page .grid > .service_faq,
+  .service_page .grid > .service_faq_side {
+    grid-column: 1 / -1;
+  }
+
+  /* Финальный блок (макет block.jpg, 07.12.2026): панель и карточка помощника — друг под другом,
+     как остальные ряды 8 + 4. Селектор с .service_page .grid — перекрыть правила «от 641 px»
+     (8 и 4 колонок) */
+  .service_page .grid > :is(.service_final_panel, .service_final_questions) {
+    grid-column: 1 / -1;
+  }
+
+  /* Стоимость: обе кнопки друг под другом (пользователь, 07.12.2026; на десктопе — рядом, а если
+     обе не помещаются в ряд — переносятся). Колонка одна — по самому широкому содержимому, обе
+     кнопки растянуты на неё: одна ширина. На ≤640 ряд во всю ширину колонки (медиа-блок «до 640 px») */
+  .service_price .service_actions {
+    display: grid;
+    grid-template-columns: max-content;
+  }
+
+  /* Личный кабинет: сначала заголовок с подводкой, затем скриншот, под ним — легенда.
+     Обёртка текста «исчезает» (display: contents), и её части встают прямо в сетку блока.
+     Селекторы записаны по дереву: обёртка остаётся родителем, хотя в раскладке её нет.
+     Скриншот — на всю ширину: без этого он остаётся в 7 колонках, как на десктопе
+     (правило «от 641 px» для .span-7 сильнее одного класса) */
+  .service_cabinet_text {
+    display: contents;
+  }
+
+  .service_cabinet_text > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .service_cabinet_text > .service_block_head {
+    order: 1;
+  }
+
+  .service_page .grid > .service_screenshot {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+
+  .service_cabinet_text > .service_legend {
+    order: 3;
+    gap: var(--gap-3xs);
+  }
+
+  /* Кнопка «Оформить хранение мотоцикла» (07.12.2026) — в конце блока, под легендой: на десктопе
+     она последняя в текстовой колонке, на планшете и телефоне — после скриншота с легендой */
+  .service_cabinet_text > .service_actions {
+    order: 4;
+  }
+
+  /* Мобильная нижняя панель */
+  .service_sticky {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--gap-2xs);
+    align-items: center;
+    padding: var(--gap-3xs) var(--pad-crd);
+    padding-bottom: calc(var(--gap-3xs) + env(safe-area-inset-bottom));
+    background: var(--bg-surf-bas);
+    border-top: 1px solid var(--brdr-bas);
+  }
+
+  /* Отступ страницы под панель: высота кнопки, поля панели и запас до следующего блока */
+  .service-sticky-visible body {
+    padding-bottom: calc(var(--sz-bttn) + var(--pad-lg) + env(safe-area-inset-bottom));
+  }
+
+  /* Карточка помощника в ряд (блок «Как передать мотоцикл»): подпись и кнопки уже не помещаются
+     в одну строку — подпись занимает свою строку, кнопки встают под ней и ведут себя как
+     в строке помощника на телефоне: делят строку поровну, а если вдвоём не помещаются —
+     каждая занимает свою. Добавка справа от подписи не нужна */
+  .service_messenger--inline > span:first-child {
+    flex: 1 0 100%;
+    margin-right: 0;
+  }
+
+  .service_messenger_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: min-content;
+  }
+
+  /* Опорная ширина кнопки — половина строки без половины зазора, но не у́же своего содержания:
+     вдвоём кнопки остаются на строке, только когда помещаются равными; иначе каждая — на своей */
+  .service_messenger_buttons > .btn {
+    flex: 1 1 calc(50% - var(--gap-xs) / 2 - var(--sz-4xs) / 8);
+    min-width: max-content;
+  }
+
+  /* Ряд из двух блоков — столбиком без полей: в шести колонках заголовку «Условия хранения
+     и ответственность» не хватает ширины. Контейнер перестаёт быть сеткой, поэтому секции внутри
+     снова получают отступ темы — между двумя блоками с заголовком столько же, сколько между
+     остальными блоками. Второй блок отделён от своего пояснения меньшим отступом.
+     align-content возвращён к normal: у блочного контейнера значение start не даёт верхнему полю
+     первой секции схлопнуться с полем контейнера, и отступ над рядом удваивается */
+  .service_pair {
+    display: block;
+    align-content: normal;
+  }
+
+  .service_pair > .service_pair_block {
+    padding: 0;
+  }
+
+  .service_pair > .service_pair_block + .service_pair_block {
+    margin-bottom: var(--gap-title-lg);
+  }
+
+  .service_pair_body {
+    margin-top: 0;
+  }
+
+  .service_pair_body > .service_note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- До 640 px: всё в одну колонку, кроме мелких карточек ---------- */
+@media (max-width: 640px) {
+
+  .service_page .grid > .span-6 {
+    grid-column: span 12;
+  }
+
+  /* Блоки 6–7 (макет block-5,6.jpg): фото карточки ниже — техник видно лучше;
+     фото фотофиксации — в своей пропорции, ниже схемы в том же тонированном блоке */
+  .service_card_media {
+    aspect-ratio: 2 / 1;
+  }
+
+  .service_photo--fill {
+    align-content: start;
+  }
+
+  .service_photo--fill img {
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  /* Приём и фотофиксация: шаги — с полями от краёв контейнера, фото — во всю ширину контейнера
+     и прижато к его нижнему краю (13.12.2026, как на десктопе) */
+  .service_page .service_reception_row > .service_steps {
+    padding: var(--pad-crd);
+  }
+
+  /* Карточка с заголовком и описанием в ряду из двух слишком узкая — занимает всю ширину;
+   по две остаются компактные карточки без описания */
+  .service_page .grid > .service_card.span-3 {
+    grid-column: span 12;
+  }
+
+  .service_actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Стоимость: ряд кнопок — сетка (правило блока стоимости), его трек — на всю ширину колонки:
+     по нему считается ширина кнопок темы (100 %) */
+  .service_price .service_actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Ряд кнопок первого экрана сам обжимал содержание — теперь на всю ширину колонки.
+     В финальном блоке ряд кнопок — элемент сетки панели, он и так во всю ширину */
+  .service_hero_actions {
+    justify-items: stretch;
+  }
+
+  /* Поля кнопки на мобильном у темы 15 — выравнивание ссылки на подпись кнопки не сохраняем;
+     строка — по центру, как текст кнопок (пользователь, 13.12.2026) */
+  .service_page .service_hero_login {
+    padding-left: 0;
+    text-align: center;
+  }
+
+  /* Кнопки — во всю ширину колонки; исключение — кнопки-иконки нижней панели */
+  .service_page .btn:not(.service_sticky .btn) {
+    width: 100%;
+  }
+
+  /* Таблица стоимости — в столбик: подпись над значением, у строки линия снизу.
+     Правила записаны с .service_page: правилу первой ячейки (ширина) нужно перекрыть его */
+  .service_page .service_table,
+  .service_page .service_table tbody,
+  .service_page .service_table tr,
+  .service_page .service_table td {
+    display: block;
+  }
+
+  /* Строка заголовков остаётся для скринридеров, на экране не показывается */
+  .service_page .service_table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .service_page .service_table tr {
+    padding: var(--gap-xs) 0;
+    border-bottom: 1px solid var(--brdr-dvdr);
+  }
+
+  .service_page .service_table td,
+  .service_page .service_table td:first-child {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .service_page .service_table td + td {
+    margin-top: var(--gap-4xs);
+  }
+
+  .service_page .service_table td:first-child {
+    color: var(--txt-sub);
+    font: var(--fw-md) var(--txt-bd-sm) var(--font-family);
+  }
+
+  /* Таблица «Пример расчёта» — парами: название позиции, под ним для каждого способа передачи
+     подпись колонки (data-label) и значение. Позиция — полужирная основным цветом: её нужно
+     отличать от подписей колонок. Заголовки колонок (thead) на экране не показываются — выше */
+  .service_page .service_table--compare td:first-child {
+    color: var(--txt-bas);
+    font: var(--fw-sb) var(--txt-bd-sm) var(--font-family);
+  }
+
+  .service_page .service_table--compare td:nth-child(2)::before,
+  .service_page .service_table--compare td:nth-child(3)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--gap-4xs);
+    color: var(--txt-sub);
+    font: var(--fw-md) var(--txt-cap) var(--font-family);
+  }
+
+  /* Вторая пара — дальше от первой, чем подпись от значения */
+  .service_page .service_table--compare td:nth-child(3) {
+    margin-top: var(--gap-2xs);
+  }
+
+  /* Таблица «Пример расчёта» в карточке (макет block.jpg): строка — блок с полями 12, линии — от края
+     до края карточки; строка «Итого» — тонированная, вплотную к таблице, без линии снизу */
+  .service_page .service_table.service_table--compare tr {
+    padding: var(--pad-crd-sm);
+  }
+
+  /* Строка заголовков скрыта (выше) — у её ячеек тоже нет полей, иначе они выходят за край экрана */
+  .service_page .service_table.service_table--compare th,
+  .service_page .service_table.service_table--compare td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .service_page .service_table.service_table--compare tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .service_page .service_table.service_table--compare tfoot tr {
+    border-bottom: 0;
+    background: var(--bg-alt);
+  }
+
+  .service_page .service_table.service_table--compare tfoot td {
+    background: none;
+  }
+
+  /* На телефоне таблица — блоки: tfoot тоже блок, иначе тонирование «Итого» уже карточки */
+  .service_page .service_table.service_table--compare tfoot {
+    display: block;
+  }
+
+  /* Таблица сравнения без карточки (блок «Почему бокс…»): строка — без полей по бокам, линия —
+     от края до края блока, между строками 16 */
+  .service_page .service_table.service_table--compare.service_table--plain tr {
+    padding: var(--gap-xs) 0;
+  }
+
+  /* «Почему АМБАР» перед отзывами — столбиком: четыре пункта друг под другом, текст по центру,
+     между пунктами 24 (пользователь, 13.12.2026; до 13.12 было 12) */
+  .service_trust--band .service_trust_list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--gap-lg);
+  }
+}
+
+/* ---------- Четыре карточки тарифов в ряду (страница B10 «Хранение мебели», 15.12.2026): от 641 px — по две
+   в ряду, двумя рядами. Класс service_tariffs--four ставит сборщик, когда тарифов четыре. Четырём карточкам
+   в ряду не хватает ширины подблока (8 колонок): слово «Однокомнатная» шире карточки. На 641–1200 px карточки
+   и так идут по две (правило выше). На ≤640 px карточки столбиком — общим правилом выше (он написан через
+   .span-4), поэтому здесь только min-width ---------- */
+@media (min-width: 641px) {
+  .service_page .grid.service_tariffs--four > .service_tariff {
+    grid-column: span 6;
+  }
+}
+
+/* ---------- Отмеченная карточка тарифа с названием в две строки (страница B10 «Хранение мебели», 15.12.2026).
+   Плашка «Подходит для этой услуги» в углу карточки занимает 29 px от верха, а первая строка двухстрочного
+   заголовка начинается на 24 px — плашка почти касается букв. Сборщик ставит такой карточке класс
+   service_tariff--marked-two-lines; здесь заголовку добавлен верхний отступ. Строки карточек ряда общие
+   (subgrid), поэтому соседняя карточка ряда просто становится на столько же выше. На ≤640 px карточки
+   столбиком и отступ отмеченной карточке уже задан выше (общее правило) ---------- */
+@media (min-width: 641px) {
+  .service_page .grid.service_tariffs > .service_tariff--marked-two-lines h3 {
+    padding-top: var(--gap-2xs);
+  }
+}
+
+/* =============================================
+   10. ПРАВКИ ГОТОВЫХ СТРАНИЦ ПО НОВЫМ СТРАНИЦАМ-ОБЪЯСНЕНИЯМ (22.12.2026, решение пользователя)
+   ============================================= */
+
+/* Тело карточки с фото — поля --pad-crd (20, на телефоне 16), единые с тремя новыми страницами
+   (пользователь, 22.12.2026: «приведи к виду как на новых страницах»; дизайн-система, запись 116);
+   до этого было --pad-crd-sm (16 / 12) */
+.service_page .service_card--photo .service_card_body {
+  padding: var(--pad-crd);
+}
+
+/* Стрелка в заголовке карточки-ссылки при наведении уходит вперёд за заголовком — как у ссылок-стрелок
+   страницы (дизайн-система, запись 117); красный цвет и подъём карточки задают правила наведения карточки */
+.service_link_card .service_icon {
+  transition: transform var(--transition-transform);
+}
+
+@media (hover: hover) {
+  .service_link_card:hover .service_icon {
+    transform: translateX(var(--sz-4xs));
+  }
+}
+
+/* При уменьшении анимации — как у стрелок «Справочного центра»: без перехода */
+@media (prefers-reduced-motion: reduce) {
+  .service_link_card .service_icon {
+    transition: none;
+  }
+}
+
+/* ---------- 10. Страницы-объяснения «склад или бокс» (18.12.2026) ----------
+   Страница «Почему объём ячейки не равен объёму вещей» (tz/tz_ambar_kak-sravnit-hranenie-v2.md) собрана
+   на шаблоне страницы услуги: первый экран, карточки «Главное в двух словах», карточки с фото, ряд
+   «текст + фото», таблица сравнения, блок вопросов, финальный блок, карточки статей и услуг — элементы
+   шаблона без изменений. Здесь — только элементы, которых на страницах услуг не было. Правила записаны
+   под новыми классами: в разметке страниц услуг их нет. Значения — только токены tokens.css */
+
+/* ---------- 10.2. Почему в ячейке вещи не занимают 100% пространства: текст — 7 колонок, фото — 5 ----------
+   Ряд «текст + фото» шаблона (как способы передачи): слева заголовок, подводка, пункты с точкой и подпись —
+   через 24; справа фото шаблона без рамки. На телефоне (до 640 px) — друг под другом, общими правилами сетки.
+   Боковой панели «Почему АМБАР» и «Есть вопросы?» у блоков страницы нет — пользователь снял её при проверке;
+   колонка карточек есть только у блока примеров (10.3) */
+.service_reasons_content {
+  display: grid;
+  gap: var(--gap-lg);
+  align-content: start;
+}
+
+/* Фото — по середине высоты текста слева (пользователь, 18.12.2026); общая сетка прижимает части ряда
+   к верхнему краю */
+.service_reasons_row {
+  align-items: center;
+}
+
+/* ---------- 10.3. Примеры по объёмам ----------
+   Блок — от левого края страницы (пользователь, 18.12.2026): заголовок с подводкой — 8 колонок, ниже —
+   ряд «таблица (8 колонок) + колонка карточек (4 колонки)», сетка шаблона. Таблица — в карточке, как
+   «Пример расчёта» шаблона (service_table_card, service_table--compare), под ней две подписи через 16.
+   Колонка начинается от верхнего края таблицы: карточка «Есть вопросы?» шаблона (кнопки Telegram и MAX)
+   и под ней карточка со ссылками-строками — как «Справочный центр» шаблона. Связка закрепляется под
+   шапкой, как боковые колонки страниц услуг (общие правила .service_split_sticky). До 975 px ряд —
+   в одну колонку: карточки под таблицей, на всю ширину — как колонка помощника в блоке вопросов */
+.service_examples_table {
+  display: grid;
+  gap: var(--gap-lg);
+  /* части — по высоте содержимого: когда колонка карточек справа выше таблицы с подписями (страница
+     техники, три строки), свободная высота ряда не растягивает карточку таблицы и не разводит подписи
+     (пользователь, 19.12.2026: «должна по высоте соответствовать контенту (hug)», отступ между подписями —
+     как на странице вещей) */
+  align-content: start;
+}
+.service_captions {
+  display: grid;
+  gap: var(--gap-xs);
+  align-content: start;
+}
+@media (max-width: 975px) {
+  .service_page .grid > :is(.service_examples_table, .service_examples_side) {
+    grid-column: 1 / -1;
+  }
+}
+/* Первая колонка таблицы («Объём вещей по обмерам») — по центру колонки (пользователь, 18.12.2026);
+   правило первой колонки шаблона («от левого края, справа 24») здесь не действует. Поля — как у остальных
+   ячеек строки. На телефоне таблица в столбик: первая ячейка — заголовком строки, от левого края, с подписью
+   колонки сверху (правило ниже) */
+@media (min-width: 641px) {
+  .service_examples .service_table.service_table--compare :is(th:first-child, tbody td:first-child) {
+    padding-right: var(--pad-crd-sm);
+    text-align: center;
+  }
+}
+@media (min-width: 641px) and (max-width: 1200px) {
+  .service_examples .service_table.service_table--compare :is(th:first-child, tbody td:first-child) {
+    padding-right: var(--pad-2xs);
+  }
+}
+/* Пояснение в скобках в названии колонки — отдельной строкой, целиком (пользователь, 18.12.2026:
+   «(за объём вещей)»); вид текста тот же */
+.service_table_note {
+  display: block;
+}
+/* На телефоне таблица в столбик, шапка скрыта, подписи колонок — над значениями. Подпись над первой
+   колонкой («Объём вещей по обмерам») — по просьбе пользователя 19.12.2026: без неё было неясно, что за
+   число стоит заголовком строки. Вид подписи — как у двух остальных */
+@media (max-width: 640px) {
+  .service_page :is(.service_examples, .service_step_table) .service_table.service_table--compare td:first-child::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--gap-4xs);
+    color: var(--txt-sub);
+    font: var(--fw-md) var(--txt-cap) var(--font-family);
+  }
+}
+
+/* ---------- 10.3.1. Как стоимость объёма вещей сравнить с ценой ячейки — отдельный блок ----------
+   Отдельный блок с заголовком H2 (пользователь, 18.12.2026; до этого — подблок блока примеров) —
+   9 колонок от левого края страницы; внутри части — через 24, от заголовка до частей — отступ блока */
+@media (min-width: 976px) {
+  .service_page .service_block.service_guide_block > * {
+    grid-column: span 9;
+  }
+}
+.service_guide {
+  display: grid;
+  gap: var(--gap-lg);
+  align-content: start;
+}
+
+/* Шаги расчёта: два пункта. Вместо номера — иконка-цифра шаблона (в разметке — те же рисунки, что
+   в файлах icn-numb-1.svg, icn-numb-2.svg блока «Как оформить хранение»), размер 32 (пользователь,
+   18.12.2026; в том блоке — 48). Иконка — по центру высоты текста, между иконкой и текстом 24, как там;
+   текст шага — 20 Medium, как текст шага того блока */
+.service_numbered {
+  display: grid;
+  gap: var(--gap-xs);
+}
+.service_numbered_step {
+  display: grid;
+  grid-template-columns: var(--sz-xl) minmax(0, 1fr);
+  column-gap: var(--gap-lg);
+  align-items: center;
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-lg) var(--font-family);
+}
+.service_numbered_step > .service_icon {
+  width: var(--sz-xl);
+  height: var(--sz-xl);
+  color: var(--icn-bas);
+}
+
+/* Формулы: две тонированные карточки, отступ между ними 8 (пользователь, 18.12.2026). В карточке слева
+   колонка названия («Для ячейки», «Для «АМБАР»») шириной --sz-labl (136 — пользователь, 19.12.2026),
+   справа формула полужирным, 18; знаки «÷» и «=» — той же насыщенности и цвета, что и текст формулы
+   (пользователь, 18.12.2026 — правка в index.html); результат после «=» не отрывается при переносе строки.
+   Вид блока — по макету block-1.jpg (19.12.2026). На телефоне название — над формулой */
+.service_formulas {
+  display: grid;
+  gap: var(--gap-3xs);
+  align-content: start;
+}
+.service_formula {
+  display: grid;
+  grid-template-columns: var(--sz-labl) minmax(0, 1fr);
+  column-gap: var(--gap-grid);
+  align-items: baseline;
+  padding: var(--pad-crd);
+  background: var(--bg-alt);
+  border-radius: var(--rad-crd);
+}
+.service_formula_label {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+.service_formula_text {
+  color: var(--txt-bas);
+  font: var(--fw-sb) var(--txt-bd-md) var(--font-family);
+}
+/* Результат формулы («Цена за 1 м³ вещей») не разрывается: формула переносится по знакам «÷» и «=»,
+   без одинокого слова на второй строке */
+.service_formula_result {
+  white-space: nowrap;
+}
+
+/* «Пример расчёта» — подблок с заголовком H3 (пользователь, 19.12.2026, макет block-1.jpg): от примечания
+   над ним его отделяет --marg-blk, как подблоки страниц услуг; заголовок → содержание — --gap-title.
+   Группа исходных данных: полужирная вводная строка и строки данных через 12; ниже — две тонированные
+   карточки расчёта: до них 32, между ними 8 — как между карточками формул (пользователь, 19.12.2026) */
+.service_guide_example {
+  display: grid;
+  gap: var(--gap-title);
+  align-content: start;
+  margin-top: calc(var(--marg-blk) - var(--gap-lg));
+}
+.service_guide_example h3 {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+.service_example_data {
+  display: grid;
+  gap: var(--gap-2xs);
+}
+.service_example_intro {
+  color: var(--txt-bas);
+  font: var(--fw-sb) var(--txt-bd-md) var(--font-family);
+}
+.service_example_data li {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+.service_example_cards {
+  display: grid;
+  gap: var(--gap-3xs);
+  margin-top: calc(var(--gap-xl) - var(--gap-title));
+}
+/* Карточка расчёта: тонированная, без рамки — как карточки формул; название полужирным, строка расчёта —
+   обычным текстом, пояснения — примечанием шаблона (service_remark); между строками 12 */
+.service_calc {
+  display: grid;
+  gap: var(--gap-2xs);
+  align-content: start;
+  padding: var(--pad-crd);
+  background: var(--bg-alt);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+.service_calc_title {
+  font-weight: var(--fw-sb);
+}
+
+/* ---------- 10.4. Частые ошибки: две карточки «Ошибки» и «Как правильно» ----------
+   Карточки — шаблон; стоят в ряду, как карточки «Главное в двух словах» (по 6 колонок, зазор ряда —
+   общий зазор карточек страницы). Между заголовком карточки и пунктами — 24 (пользователь, 18.12.2026;
+   в карточке шаблона — 8). Пункты — с иконками вместо точки, размер 24: в карточке «Ошибки» крестик
+   цветом ошибки (--icn-sys-err), в карточке «Как правильно» галочка цветом успеха (--icn-sys-sucs) —
+   токены дизайн-системы. Иконка стоит на месте точки шаблона — по середине строчных букв первой строки.
+   Текст пунктов — основным цветом, --txt-bas (пользователь, 22.12.2026, обзор трёх страниц: «В карточках
+   «Ошибки / Как правильно» тоже должен быть цвет --txt-bas»; до раунда 73 — как описание карточки, --txt-sub;
+   замер в Chrome: было rgb(98, 106, 115), стало rgb(33, 42, 51)) */
+.service_card .service_bullets {
+  color: var(--txt-bas);
+}
+.service_mistakes .service_card {
+  gap: var(--gap-lg);
+}
+.service_bullets--icons li::before {
+  content: none;
+}
+.service_bullets--icons .service_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  margin-top: var(--gap-4xs);
+}
+.service_icon--error {
+  color: var(--icn-sys-err);
+}
+.service_icon--success {
+  color: var(--icn-sys-sucs);
+}
+
+/* ---------- 10.5. «По теме»: три карточки-ссылки в один ряд ----------
+   Карточка-ссылка шаблона (по 4 колонки — пользователь, 18.12.2026; до этого — четыре карточки
+   по две в ряду). До 975 px карточки — столбиком, общие правила сетки. Своих правил не нужно */
+
+@media (max-width: 640px) {
+  .service_formula {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--gap-4xs);
+  }
+}
+
+/* ---------- 10.6. Страница методики «Как АМБАР измеряет объём вещей и рассчитывает стоимость хранения» ----------
+   С 19.12.2026. Собрана на основе страниц-объяснений (пользователь: «на основе 2-вух последних страниц
+   которые мы сверстали»); здесь — только элементы, которых на тех страницах не было: блоки шагов, правило
+   сравнения с формулами, развилка на две темы, строки-ссылки. Значения — только токены tokens.css */
+
+/* Шаги 1–5 — пять блоков подряд (класс блока — service_step_block: имя service_step в шаблоне занято
+   пунктом потока шагов «Как фиксируем … при передаче»). Заголовок — с иконкой-цифрой шаблона (те же рисунки,
+   что в файлах icn-numb-1…5.svg), размер 48, как шаги блока «Как оформить хранение»; иконка по центру высоты
+   заголовка, между иконкой и заголовком 24, как там (на телефоне — 8, раунд 73, правило 10.7). Части блока — через отступ блока шаблона (--gap-title).
+   Тексты шага — 8 колонок (как подводки остальных блоков), пример — 9 колонок (как блок расчёта страницы
+   вещей), таблица и карточки — на всю ширину. До 975 px всё на всю ширину — общими правилами сетки */
+.service_step_head {
+  display: grid;
+  grid-template-columns: var(--sz-icn-lg) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--gap-lg);
+}
+.service_step_head > .service_icon {
+  width: var(--sz-icn-lg);
+  height: var(--sz-icn-lg);
+  color: var(--icn-bas);
+}
+.service_step_text {
+  display: grid;
+  gap: var(--gap-lg);
+  align-content: start;
+}
+/* Второстепенный текст под своим абзацем — через 16, а не 24 (пользователь, 20.12.2026: «следующей строкой
+   как второстепенный текст»); два второстепенных текста подряд — тоже через 16. Пункты «•» — список шаблона */
+.service_step_text > .service_remark {
+  margin-top: calc(var(--gap-xs) - var(--gap-lg));
+}
+
+/* Шаг с фото справа (шаг 1, пользователь 20.12.2026: «Добавь справа картинку (выравнивание по середине
+   относительно правой текстовой стороны)»): ряд «текст + фото» шаблона, как блок 5 страницы вещей (10.2) —
+   слева, в 7 колонках, заголовок с иконкой-цифрой и части блока через отступ заголовка шаблона; справа,
+   в 5 колонках, фото по середине высоты левой части. На телефоне (до 640 px) — друг под другом, общими
+   правилами сетки */
+.service_step_row {
+  align-items: center;
+}
+.service_step_content {
+  display: grid;
+  gap: var(--gap-title);
+  align-content: start;
+}
+
+/* Плашка про коробку (шаг 1, пользователь 20.12.2026: «поставь плашку про коробку «Амбар», как на готовых
+   страницах в блоке «Сколько места займут..» под карточками») — элемент шаблона: панель со значком коробки
+   из блока стоимости страниц услуг. Правила шаблона действуют только внутри блока стоимости, поэтому
+   повторены здесь; вторая строка панели готовых страниц («Точный объём фиксируется после приёмки и обмера»)
+   на этой странице не ставится — тот же тезис есть в шаге 3 */
+.service_step_block .service_tariff_note {
+  display: grid;
+  grid-template-columns: var(--sz-icn-md) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--gap-2xs);
+  padding: var(--pad-crd-sm);
+  border-radius: var(--rad-crd);
+  background: var(--bg-alt);
+}
+/* строке текста и значку — один шрифт: 1lh значка равен высоте строки текста, и значок встаёт по центру
+   именно первой строки (цвет значка остаётся акцентным) */
+.service_step_block .service_tariff_note > .service_icon,
+.service_step_block .service_tariff_note_line {
+  color: var(--txt-bas);
+  font: var(--fw-md) var(--txt-bd-md) var(--font-family);
+}
+.service_step_block .service_tariff_note > .service_icon {
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  margin-top: calc((1lh - var(--sz-icn-md)) / 2);
+  color: var(--icn-prim);
+}
+@media (min-width: 976px) {
+  .service_page .service_step_block > :is(.service_step_text, .service_remark, .service_links_row, .service_step_subblock) {
+    grid-column: span 8;
+  }
+  /* подблок с колонкой «Есть вопросы?» справа от таблицы — на всю ширину (раунд 67) */
+  .service_page .service_step_block > .service_step_subblock--wide {
+    grid-column: 1 / -1;
+  }
+  .service_page :is(.service_step_block, .service_rule) > :is(.service_step_example, .service_rule_formulas) {
+    grid-column: span 9;
+  }
+  /* раунд 71 (21.12.2026, макет block.jpg): в блоке сравнения шапка (заголовок и подводка) — 9 колонок,
+     как карточки формул (на макете подводка блока занимает 953 px — шире 8 колонок) */
+  .service_page .service_rule > .service_block_head {
+    grid-column: span 9;
+  }
+  /* подблок сравнения — сетка из 12 колонок, как ряды карточек шаблона: подзаголовок и ряд карточек — на всю
+     ширину, подводка — в 9 колонок (по макету). Сам по себе подблок — сетка в одну колонку, «span 9» в ней
+     создаёт восемь пустых дорожек (замер в Chrome, окно 1440: карточки 512 вместо 640) */
+  .service_page .service_rule > .service_step_subblock {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap-grid);
+  }
+  .service_page .service_rule > .service_step_subblock > * {
+    grid-column: 1 / -1;
+  }
+  .service_page .service_rule > .service_step_subblock > .service_lead {
+    grid-column: span 9;
+  }
+}
+/* Пример внутри шага — тот же подблок, что «Пример расчёта» страницы вещей (10.3.1: вводная строка, строки
+   данных через 12, тонированные карточки расчёта). Отступ до него — --marg-blk, как до подблока */
+.service_step_block > .service_step_example {
+  margin-top: calc(var(--marg-blk) - var(--gap-title));
+}
+/* Карточки шага («Мебель сложной формы», «Вложенные предметы», «Разобранная мебель») — карточки шаблона,
+   как карточки «Главное в двух словах»: три в ряд по 4 колонки, равной высоты; от 641 до 975 px — по две
+   в ряду, на телефоне — столбиком */
+.service_step_cards {
+  grid-auto-rows: 1fr;
+}
+@media (min-width: 641px) and (max-width: 975px) {
+  .service_page .grid.service_step_cards > .service_card {
+    grid-column: span 6;
+  }
+}
+/* Карточки шага 3 — с фото (пользователь, 20.12.2026: «хочу чтобы карточки выглядели так, как на картинке
+   (это пример карточек, а не четкая инструкция, если по правилам типографа перенос текста не соответствует,
+   правила типографа приоритет). Фото блока высотой 330px», «Отступы текста от краёв 20 px»): карточка с фото
+   шаблона (фото во всю ширину сверху и скруглено верхними углами карточки, под ним название и текст).
+   Высота фото 330 при ширине карточки 420 — пропорция 14 : 11; задана пропорция, а не высота, чтобы на других
+   ширинах кадр рос и сжимался вместе с карточкой (420 × 330 — при ширине окна 1440; на телефоне, где карточка
+   на всю ширину, — та же пропорция, а не 2 : 1 из правила шаблона для телефона: при 2 : 1 кадр срезает
+   линии обмера на снимках). Поля текста — токен --pad-crd (20; на телефоне его значение 16, как у всех
+   карточек шаблона) вместо --pad-crd-sm (16) у карточки с фото шаблона. Отступ от названия к тексту —
+   как у карточки шаблона, --gap-3xs: между знаками названия и текста 24 — столько же на макете */
+.service_step_cards .service_card_media {
+  aspect-ratio: 14 / 11;
+}
+.service_step_cards .service_card_body {
+  padding: var(--pad-crd);
+}
+/* Та же карточка — без рамки, название и текст на сером фоне (пользователь, 20.12.2026, третье письмо:
+   «сделай карточки как в макете, без обводки текст на сером фоне --bg-surf-alt»). На макете тело карточки
+   серое (цвет токена --bg-surf-alt), зазоры между карточками белые, рамки нет — ни по краям карточки, ни
+   между фото и текстом; верхние углы фото скруглены на 12 — радиус карточки шаблона. Низ карточки на макете
+   обрезан, радиус нижних углов оставлен шаблонным. Без рамки фото занимает всю ширину карточки: при ширине
+   окна 1440 — ровно 420 × 330 */
+.service_step_cards .service_card--photo {
+  border: 0;
+  background: var(--bg-surf-alt);
+}
+
+/* Подзаголовок H3 с таблицей внутри шага (шаг 4 «Выбор тарифа»; пользователь, 20.12.2026: «После текста
+   «Стоимость считается по тарифу, … применяется следующий» напишем заголовок h3 «Линейка тарифов» и под ним
+   таблица: | Объём вещей | Тариф | Стоимость в месяц |»). Подблок — заголовок и таблица в карточке: между ними
+   отступ заголовка шаблона, как между подзаголовком «Пример расчёта» и его содержанием на странице вещей;
+   сам заголовок — как там, H3 22. Таблица — элемент таблицы блока примеров (10.3, обёртка service_step_table:
+   на телефоне — столбиком с подписями колонок). От 641 px первая колонка — по центру, как колонка объёма
+   в таблице страницы вещей (решение пользователя 18.12.2026); подблок — 8 колонок, как тексты шага.
+   Раунд 67 (пользователь, 21.12.2026): «Блок «4 Выбор тарифа» по идее после текста блока перед заголовком
+   подблока должен действовать оступ --marg-blk» — отступ от текста шага до подзаголовка --marg-blk, как до
+   подблока «Пример расчёта»; «Думаю с паравой стороны от таблицы с линейкой тарифов поставить блок с кнопками
+   «Есть вопросы?»» — с колонкой (пометка ТЗ «Колонка справа:») подблок занимает всю ширину: таблица в 8 колонок,
+   справа от неё, от верхнего края таблицы, — колонка с карточкой в 4 (ряд «таблица + колонка» страницы вещей,
+   10.3: карточка закрепляется под шапкой, до 975 px стоит под таблицей) */
+.service_step_subblock {
+  display: grid;
+  gap: var(--gap-title);
+  align-content: start;
+}
+.service_step_block > .service_step_subblock {
+  margin-top: calc(var(--marg-blk) - var(--gap-title));
+}
+.service_step_subblock > h3 {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+@media (min-width: 641px) {
+  .service_step_block .service_table.service_table--compare :is(th:first-child, tbody td:first-child) {
+    text-align: center;
+  }
+}
+
+/* Калькулятор стоимости хранения (шаг 5; пользователь, 21.12.2026: «сделать небольшой калькулятор, где
+   пользователь может ввести свой объём вещей (любое цифровое значение) и выбрать срок хранения и по его
+   объёму и выбранному сроку будет расчет (выбор тарифа его стоимость и сумма со скидкой и тд.)», «Хочу чтобы
+   ты сверстала блоки по примеру и доделала правый итоговый блок»; макет block.jpg, окно 1440). Макет разобран
+   по пикселям до сборки. Две карточки: рамка 1 цвета gray-40 — токен --brdr-dvdr (у карточек шаблона рамка
+   --brdr-bas), радиус 12, поля 20 (= --pad-crd); заголовки карточек — 22 полужирные. Карточки на макете
+   шириной 885 и 395 — по сетке страницы это 8 и 4 колонки (860 и 420 при 1440). Слева форма: заголовок →
+   подпись поля 24, подпись → поле 4 (поставлено 8 по дизайн-системе, 7.3), поле → заголовок сроков 32;
+   поле — 64 высотой (у полей дизайн-системы 48; на макете 64), заливка gray-10 (--bg-surf-alt), рамка 1
+   gray-40, радиус 12, справа за полем в 18 — единица «м³»; подпись поля — 14 серым (--txt-sub). Переключатели:
+   круг 20 с рамкой 1 (на макете рамка серая светлее --brdr-dvdr и темнее --brdr-bas — из семантических токенов
+   ближе --brdr-dvdr; выбранное состояние на макете не показано — по дизайн-системе, 7.3: рамка и точка
+   --bg-scnd), от круга до текста 12, срок с плашкой — плашка в 8 от текста; строки сроков — зоны нажатия 48
+   (= --sz-cntrl, на макете шаг строк 48), две равные колонки (на макете вторая колонка с 437 от первой; порядок
+   сроков столбцами — с раунда 69, см. service_cost_options). Плашка скидки — красная капсула (--bg-prim, --rad-pill) с белым текстом 14 полужирным, поля
+    4 × 8, высота 29 (на макете 28). Справа итог (макет block.jpg): строки «название …… значение»: 18, значение
+    полужирное, между строками 12 (на макете шаг строк 44), заполнитель — пунктир 2 цвета --brdr-bas (на макете
+    отрезки по 4 через 6, цвет gray-30) на 8 выше низа строки; итоговая строка — полужирная с обеих сторон; под
+    строками кнопка в личный кабинет на всю ширину карточки. Раунд 68 (пользователь, 21.12.2026: «необходимо
+    в правом блоке … разделить информацию, будет так: Заголовок «Объём и срок», пункты: … Следующий Заголовок
+    «Расчёт стоимости», пункты: … ----- Итоговая сумма»): строки итога — двумя группами с заголовками, перед
+    итоговой строкой — линия. Раунд 69 (седьмое письмо, 21.12.2026, макет Frame 2085660998.jpg): заголовок
+   карточки итога снят («оставить только заголовки разделов»); два пояснения формы сняты — текст о сроках
+   стоит плашкой-подсказкой под сроками (service_cost_hint), текст о скидке и текст о точном объёме — пунктами
+   в общем контейнере с карточкой формы (service_cost_wrap, service_cost_after). Раунд 70 (восьмое письмо,
+   21.12.2026: «блок формы имеет единый контейнер с блоком пунктов … этот контейнер полностью (форма+пункты)
+   имеет заливку --bg-surf-alt и снизу скругление 12px»; до этого пункты стояли отдельной панелью под обеими
+   карточками ряда); итоговая строка — без пунктира, по правому краю, текст --txt-bd-lg полужирный.
+   Считает скрипт страницы (раздел 6). До 975 px колонки друг под другом; на телефоне сроки в одну колонку.
+   Колонки — каждая по высоте своего содержимого (пользователь, 21.12.2026: «Нет, выравнивать не нужно») */
+.service_cost_row {
+  align-items: start;
+}
+.service_cost_card {
+  display: grid;
+  gap: var(--gap-xl);
+  align-content: start;
+  padding: var(--pad-crd);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-dvdr);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  font: var(--fw-rg) var(--txt-bd-md) var(--font-family);
+}
+.service_cost_form {
+  margin: 0;
+}
+.service_cost_title {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+.service_cost_field,
+.service_cost_group {
+  display: grid;
+  gap: var(--gap-lg);
+}
+.service_cost_control {
+  display: grid;
+  gap: var(--gap-3xs);
+}
+.service_cost_label {
+  color: var(--txt-sub);
+  font: var(--fw-md) var(--txt-cap-tight) var(--font-family);
+}
+.service_cost_field_row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--gap-md);
+}
+/* Поле объёма калькулятора: высота, шрифт, поля и радиус — по макету block.jpg (раунд 67). Фон, рамка и состояния —
+   стандарт поля ввода глобальной дизайн-системы «Амбар» (пользователь, 22.12.2026, десятое письмо: «не совсем
+   правильно поле ввода реагирует на фокус, а так же отсутствует состояние при наведении, на основном сайте нет
+   правильного поведения полей ввода, но у меня есть глобальная дизайн-система Амбар по этому будем ориентироваться
+   на неё»): def — фон --bg-surf-alt, обводка --brdr-bas; hov — фон --bg-surf-alt-hov, обводка --brdr-act-hov;
+   fcus — фон --bg-hilit-soft, обводка --brdr-inp-actv; dis — фон --bg-dis-alt, обводка --brdr-dis;
+   err — фон --bg-surf-alt, обводка --brdr-sys-err. Состояния — на общем классе .service_input (любое поле
+   страниц «склад или бокс»). Наведение действует только на поле вне фокуса и только при hover: hover. Контур
+   фокуса шаблона (2 px --brdr-tab, у текстового поля показывается и при клике) у поля не дублируется — вид фокуса
+   задаёт состояние fcus; до правки 16 поле в фокусе получало рамку синим 80 и контур. Ошибка сильнее фокуса:
+   рамка ошибки видна, пока поле не исправлено. Рамка до правки 16 — 1 px --brdr-dvdr (по макету) */
+.service_cost_input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--sz-5xl);
+  padding: 0 var(--pad-md);
+  border-radius: var(--rad-crd);
+  color: var(--txt-bas);
+  font: var(--fw-sb) var(--txt-number-lg) var(--font-family);
+}
+.service_page .service_input {
+  background: var(--bg-surf-alt);
+  border: 1px solid var(--brdr-bas);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+@media (hover: hover) {
+  .service_page .service_input:hover:not(:focus):not(:disabled) {
+    background: var(--bg-surf-alt-hov);
+    border-color: var(--brdr-act-hov);
+  }
+}
+.service_page .service_input:focus {
+  background: var(--bg-hilit-soft);
+  border-color: var(--brdr-inp-actv);
+}
+.service_page .service_input:focus-visible {
+  outline: none;
+}
+.service_page .service_input:disabled {
+  background: var(--bg-dis-alt);
+  border-color: var(--brdr-dis);
+  color: var(--txt-dis);
+  cursor: not-allowed;
+}
+.service_page .service_input[aria-invalid="true"] {
+  background: var(--bg-surf-alt);
+  border-color: var(--brdr-sys-err);
+}
+.service_cost_unit {
+  color: var(--txt-bas);
+  font: var(--fw-rg) var(--txt-bd-md) var(--font-family);
+}
+.service_cost_options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* порядок сроков — столбцами, по макету седьмого письма (Frame 2085660998.jpg): слева 1, 2, 3 месяца, справа
+     6, 9 и 12; до раунда 69 сроки шли построчно (1 и 2, 3 и 6, 9 и 12). Шесть сроков — три строки; разбор ТЗ
+     требует ровно шесть строк «Срок:», иначе сетку нужно менять */
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+}
+.service_cost_option {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2xs);
+  min-height: var(--sz-cntrl);
+  cursor: pointer;
+}
+/* само радио — прозрачная зона нажатия 24 × 24 поверх нарисованного круга (по середине строки срока):
+   клик попадает в него, фокус с клавиатуры показывается кругом (правило фокуса шаблона на невидимом поле
+   не видно) */
+.service_cost_option input {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--sz-chk);
+  height: var(--sz-chk);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.service_cost_radio {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--sz-md);
+  height: var(--sz-md);
+  background: var(--bg-surf-bas);
+  border: 1px solid var(--brdr-dvdr);
+  border-radius: 50%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.service_cost_option input:checked + .service_cost_radio {
+  background: var(--bg-scnd);
+  border: 2px solid var(--bg-scnd);
+  /* точка 8 в круге: светлый кольцевой отступ 4 внутри круга */
+  box-shadow: inset 0 0 0 var(--pad-4xs) var(--bg-surf-bas);
+}
+.service_cost_option input:focus-visible + .service_cost_radio {
+  outline: 2px solid var(--brdr-tab);
+  outline-offset: 2px;
+}
+.service_cost_badge {
+  flex-shrink: 0;
+  padding: var(--pad-4xs) var(--pad-3xs);
+  background: var(--bg-prim);
+  border-radius: var(--rad-pill);
+  color: var(--txt-onclr);
+  font: var(--fw-sb) var(--txt-cap-tight) var(--font-family);
+  white-space: nowrap;
+}
+/* плашка-подсказка под сроками (пользователь, 21.12.2026: «Ещё Я решила текст про сроки поместить в card-help»;
+   макет Frame 2085660998.jpg): элемент шаблона — информационная плашка service_note (раздел 3 стилей: фон
+   --bg-sys-inf, радиус 12, поля 8 × 16, значок 24, текст 16 / 500 основным цветом — стандарт card-help по
+   письму: --txt-bd-sm, --fw-md, --txt-bas; на макете фон #e7f8ff = blue-10, значок #068dc7 = blue-80, текст 16).
+   От сроков до плашки 20 (на макете 19): в карточке зазор 32, поэтому отрицательное поле */
+.service_cost_hint {
+  margin-top: calc(var(--gap-md) - var(--gap-xl));
+}
+.service_cost_head {
+  display: grid;
+  gap: var(--gap-lg);
+}
+/* группы строк итога (раунд 68): заголовок раздела — заголовок карточки (22 полужирный, как заголовки формы;
+   с раунда 69, когда заголовок карточки снят); от заголовка до строк 24, как от заголовка формы до поля */
+.service_cost_part {
+  display: grid;
+  gap: var(--gap-lg);
+}
+.service_cost_rows {
+  display: grid;
+  gap: var(--gap-2xs);
+  margin: 0;
+}
+.service_cost_line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-2xs);
+}
+.service_cost_line::before {
+  content: "";
+  order: 2;
+  /* заполнитель занимает свободную ширину между названием и значением, не меньше 24 */
+  flex: 1 0 var(--pad-lg);
+  align-self: flex-end;
+  height: 0;
+  margin-bottom: var(--pad-3xs);
+  border-bottom: 2px dashed var(--brdr-bas);
+}
+.service_cost_line > dt {
+  order: 1;
+}
+.service_cost_line > dd {
+  order: 3;
+  margin: 0;
+  font-weight: var(--fw-sb);
+  white-space: nowrap;
+}
+.service_cost_line--total > :is(dt, dd) {
+  font-weight: var(--fw-bd);
+}
+/* итоговая строка (пользователь, 21.12.2026, восьмое письмо: «итоговая сумма имеет размер текста --txt-bd-lg
+   --fw-bd и она не имеет между пунктира, имеет правое выравнивание и значение hug для стоимости т.е. запись
+   должна выглядеть так: Итоговая сумма: 1 000 ₽»): пунктичного заполнителя нет, название и значение прижаты
+   к правому краю, значение — по ширине своего текста; между ними 4 — как пробел; линия над строкой осталась */
+.service_cost_line--total {
+  justify-content: flex-end;
+  gap: var(--gap-4xs);
+  font: var(--fw-bd) var(--txt-bd-lg) var(--font-family);
+}
+.service_cost_line--total::before {
+  display: none;
+}
+/* строка под линией («-----» письма — перед итоговой суммой): линия цвета рамки карточки, до неё и после
+   неё по 16 сверх зазора строк */
+.service_cost_line--divided {
+  margin-top: var(--gap-xs);
+  padding-top: var(--gap-xs);
+  border-top: 1px solid var(--brdr-dvdr);
+}
+.service_cost_footer {
+  display: grid;
+  gap: var(--gap-lg);
+}
+.service_cost_footer .btn {
+  width: 100%;
+}
+/* контейнер левой колонки (пользователь, 21.12.2026, восьмое письмо: «Эта панель должна быть в одном контейнере
+   с блоком формой т.е. блок формы+серая плашка с пунктами, а справа блок с расчётом т.е. блок формы имеет
+   единый контейнер с блоком пунктов: Блок формы имеет обводку, скругления и заливку --bg-surf-bas, блок пунктов
+   имеет отступы со всех сторон padding 24px без заливки, Между этими блоками отступ равен 0 и этот контейнер
+   полностью (форма+пункты) имеет заливку --bg-surf-alt и снизу скругление 12px»): в контейнере сверху
+   карточка формы (рамка, радиус 12, белая), под ней без отступа — блок пунктов (service_cost_after: поля
+   24 = --pad-lg, без заливки) со списком-точками шаблона service_bullets (текст 18 / 500, точка 8 цвета
+   --txt-scnd, между пунктами 16; замер по макету Frame 2085660998.jpg: от края до точки 32, от верха до строки
+   первого пункта 25, между строками пунктов 48). Углы контейнера скруглены на 12 все четыре: нижние — по
+   письму, верхние совпадают с углами карточки формы — с прямыми верхними углами серый фон выглядывал бы
+   из-под скругления карточки. До раунда 70 пункты стояли отдельной серой панелью под обеими карточками ряда */
+.service_cost_wrap {
+  background: var(--bg-surf-alt);
+  border-radius: var(--rad-crd);
+}
+.service_cost_after {
+  padding: var(--pad-lg);
+}
+@media (max-width: 975px) {
+  /* карточки калькулятора — друг под другом: в ряду 8 + 4 карточка итога была бы шириной 194–407 px, и строки
+     «название …… значение» в ней не помещаются (прогон ширин: страница шире экрана на 641–729 px); селектор
+     с .service_page .grid — перекрыть правила «от 641 px», дающие карточкам 8 и 4 колонок */
+  .service_page .grid.service_cost_row > * {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  /* на телефоне сроки в одну колонку — по порядку строк ТЗ (сетка «столбцами» отменяется) */
+  .service_cost_options {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+
+/* Блок сравнения с ячейкой: две карточки формул (зазор 8, как в блоке расчёта страницы вещей) и примечание
+   под ними (второстепенный текст) — группа: от карточек до примечания 24, 9 колонок (ширина карточек на
+   макете block.jpg 970 при колонке 90 и промежутке 20; от низа карточек до текста примечания 26).
+   Раунд 71 (21.12.2026): до него над формулами стояли правило из ТЗ о стоимости, таблица в карточке с подписью
+   и строка о формуле — в макете девятого письма их нет */
+.service_rule_formulas {
+  display: grid;
+  gap: var(--gap-lg);
+  align-content: start;
+}
+
+/* Карточка-ссылка — карточка шаблона, целиком ссылка: цвет и наведение — как у карточек-ссылок «По теме»,
+   без подчёркивания. Раунд 71: карточки подблока «Подробнее о сравнении» — карточки с фото шаблона
+   (фото сверху, под ним название и текст); до раунда 71 — карточки «название — текст» со стрелкой
+   отдельного блока 11 */
+.service_card--link {
+  color: var(--txt-bas);
+  text-decoration: none;
+  transition: border-color var(--transition), box-shadow var(--transition), color var(--transition), transform var(--transition-transform);
+}
+.service_page .service_card--link :is(h3, h4) {
+  color: inherit;
+}
+@media (hover: hover) {
+  .service_card--link:hover {
+    border-color: var(--brdr-act-hov);
+    box-shadow: var(--shadow-card);
+    color: var(--txt-prim-hov);
+    transform: var(--hover-lift);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service_card--link:hover {
+    transform: none;
+  }
+}
+
+/* Подблок «Подробнее о сравнении» в блоке сравнения с ячейкой — раунд 71 (21.12.2026, девятое письмо
+   пользователя с макетом block.jpg: «теперь блок «Подробнее о сравнении» не отдельный блок, а подблок.
+   Сделай как на картинке макета с учётом дизайн-системы и типографа, если в макете есть противоречия,
+   приоритет дизайн-система и правила типографа»). Подблок на всю ширину: подзаголовок H3 (тот же подблок,
+   что в шагах: 22 полужирный), подводка в 9 колонок, две карточки-ссылки с фото по 6 колонок (с 641
+   до 975 px — по две в ряду, на телефоне — столбиком, общими правилами сетки).
+   Замер макета (1440): от примечания до подзаголовка 66 → --marg-blk 64 (строка идёт после ряда с зазором
+   --gap-title, поэтому сверху доплата разницы); от подзаголовка до подводки 8 → --gap-3xs; от подводки
+   до карточек 31 → --gap-xl. Карточка — карточка с фото шаблона: рамка --brdr-bas, скругление 12, под
+   фото название 22 полужирный и текст 18 основным цветом, поля тела — единые для карточек с фото (20, на
+   телефоне 16; до раунда 73 — 16 / 12, правило 10.7), от названия до текста 8. Кадр фото —
+   32 : 17 (в макете 638 × 339; у карточки шаблона 8 : 3). На макете рамка темнее (--brdr-dvdr) — оставлена
+   рамка карточки шаблона: приоритет дизайн-системы; на макете поля тела 17–18 от края карточки — с раунда 73
+   единые 20 полей карточек с фото трёх страниц */
+.service_rule > .service_step_subblock {
+  row-gap: var(--gap-3xs);
+  margin-top: calc(var(--marg-blk) - var(--gap-title));
+}
+.service_rule > .service_step_subblock > .service_compare_cards {
+  margin-top: calc(var(--gap-xl) - var(--gap-3xs));
+}
+.service_compare_more .service_card_media {
+  aspect-ratio: 32 / 17;
+}
+.service_compare_more .service_card h4 {
+  font: var(--fw-bd) var(--txt-h3) var(--font-family);
+}
+
+/* Ссылки шагов и финального блока — ряд ссылок-стрелок шаблона страниц услуг (элемент готовых страниц):
+   «Все тарифы и условия» и «Рассчитать объём в калькуляторе» — в шаге 4, «Оценить объём в калькуляторе» —
+   под кнопками финального блока. Пользователь, 21.12.2026: «ссылка «Все тарифы и условия →» — выглядит не
+   так как на других страницах, посмотри как выглядят такие ссылки на готовых страницах и исправь, так же
+   рядом с этой ссылкой добавь ссылку на калькулятор на главной». До правки (раунд 67) ссылка стояла в абзаце
+   со своими правилами: общее правило ссылок в абзацах (раздел 3) давало ей синий цвет и подчёркивание снималось
+   отдельной строкой, поле ссылки было снято. Теперь разметка и вид готовых страниц: цвет основного текста,
+   18 полужирная, стрелка 24 в 16, при наведении красная, между ссылками ряда 48. Отступ ряда рассчитан на
+   зазор 48 (раздел 3), а здесь зазор 32 — сверху остаётся только компенсация поля ссылки, как у ряда в блоке
+   сравнения (замер в Chrome, окно 1440: от текста над рядом до текста ссылки 35 — как на странице мотоциклов) */
+.service_page .service_step_block > .service_links_row,
+.service_page .service_final_panel > .service_links_row {
+  margin-top: calc(-1 * var(--pad-xs));
+}
+
+/* ---------- 10.7. Правки по обзору трёх страниц — раунд 73 (22.12.2026, одиннадцатое письмо пользователя) ----------
+   Обзор (отчёт раунда 72) сравнивал методику и две страницы-объяснения замерами; здесь — четыре правки,
+   о которых решил пользователь. Значения — только токены tokens.css */
+
+/* 1. Поля тела карточки с фото — единые для трёх страниц: 20, на телефоне 16 (--pad-crd) — пользователь:
+   «Давай приведем к единым отступам 20 px и на мобильной версии 16 px». До правки тело карточки с фото
+   шаблона страниц услуг имело поля --pad-crd-sm (16, на телефоне 12; замер в Chrome: карточки объёмов
+   страниц-объяснений и карточки-ссылки подблока «Подробнее о сравнении» методики — 16 / 12, остальные
+   карточки трёх страниц — 20 / 16). Карточки шага 3 методики уже имели --pad-crd (пользователь, 20.12.2026:
+   «Отступы текста от краёв 20 px») — их правило выше осталось, значение то же */
+.service_page .service_card--photo .service_card_body {
+  padding: var(--pad-crd);
+}
+
+/* 2. Заголовок шага методики на телефоне: от иконки-цифры до заголовка 8 — пользователь: «где заголовки
+   на странице методики идут с иконкой-цифрой в мобильной версии необходимо уменьшить отступ между цифрой
+   и заголовком 8px». До правки на телефоне было 24 (--gap-lg; замер в Chrome, окно 390: заголовок шириной
+   314 при строке 370 — иконка 32 и отступ 24; стало 330). С 641 px — без изменений, 24 */
+@media (max-width: 640px) {
+  .service_step_head {
+    column-gap: var(--gap-3xs);
+  }
+}
+
+/* 3. Кадр первого экрана методики — 3 : 2, как на страницах-объяснений (пользователь об обзоре: «В методике
+   необходимо поправить»). Снимок пользователя 1200 × 896 показывался целиком, и первый экран методики был
+   выше остальных (замер в Chrome, окно 1440: фото 530 × 395,7 против 530 × 353,3; +42). Файл не меняется —
+   снимок кадрируется в окне (object-fit): в кадр 3 : 2 входит 800 из 896 px высоты, сверху срезается 72,
+   снизу 24 (позиция 75% по вертикали) — паллета с коробками и диван остаются целиком; на снимке предметы
+   занимают высоту примерно 160–805. Класс фигуре даёт сборщик по флагу heroFrame в данных страницы */
+.service_page .service_hero_photo--frame img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 75%;
+}
+
+/* 4. Пункты карточек «Ошибки / Как правильно» — основным цветом: правило 10.4 выше */
+
+/* ---------- 10.8. Правки по двенадцатому письму пользователя — раунд 74 (22.12.2026) ---------- */
+
+/* Ссылка в конце подблока «Пример расчёта» страниц-объяснений — пользователь: «добавь ссылку в конце подблока
+   «Пример расчёта» (под карточками расчёта стоимости) на страницу «Как АМБАР измеряет объём вещей и рассчитывает
+   стоимость хранения»: «Как измеряют объём и рассчитывают стоимость →»». Ряд ссылок-стрелок шаблона; подблок —
+   сетка с зазором --gap-title, поэтому сверху остаётся только компенсация поля ссылки: до текста ссылки 32
+   (на телефоне 24), как между частями подблока */
+.service_guide_example > .service_links_row {
+  margin-top: calc(-1 * var(--pad-xs));
+}
+
+/* Заголовок карточки-ссылки подблока «Подробнее о сравнении» — со стрелкой (пользователь: «в заголовки карточек
+   добавь иконку стрелки, между заголовком и стрелкой автоматическое расстояние и стрелка при наведении двигается
+   и подсвечивается красным как в других подобных элементах при наведении со стрелкой»). Строка заголовка — как у
+   карточки-ссылки шаблона страниц услуг (.service_link_card_row; замер в Chrome на странице мотоциклов: ряд flex,
+   заголовок слева, стрелка 24 у правого края, минимальное расстояние --gap-grid — 20, на телефоне 16). При
+   наведении карточки текст и стрелка краснеют (цвет наследуется — правило .service_card--link:hover), стрелка
+   уходит вперёд на --sz-4xs — как у ссылок-стрелок */
+.service_card_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-grid);
+}
+.service_card_head .service_icon {
+  flex: none;
+  width: var(--sz-icn-md);
+  height: var(--sz-icn-md);
+  color: inherit;
+  transition: transform var(--transition-transform);
+}
+@media (hover: hover) {
+  .service_page .service_card--link:hover .service_card_head .service_icon {
+    transform: translateX(var(--sz-4xs));
+  }
+}

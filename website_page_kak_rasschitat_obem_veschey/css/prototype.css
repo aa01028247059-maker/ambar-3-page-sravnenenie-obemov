@@ -1,0 +1,47 @@
+/* =============================================
+   Только для прототипа — НЕ переносить на сайт.
+   ============================================= */
+
+/* на сайте отступ под фиксированную шапку; шапки в прототипе нет.
+   Фон страницы на сайте задаёт тема: без него прототип в браузере
+   с тёмной темой показывается на чёрном */
+body {
+  padding-top: 40px;
+  background: var(--bg-bas);
+}
+
+/* Карусель отзывов. На сайте её листает Swiper темы (main.js).
+   В прототипе — ряд тех же слайдов, на узких экранах с прокруткой */
+.service_reviews .swiper-wrapper {
+  display: flex;
+  gap: var(--gap-grid);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.service_reviews .swiper-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.service_reviews .swiper-slide {
+  flex: 1 0 0;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.service_reviews .reviews_slider_nav {
+  display: none;
+}
+
+@media (max-width: 975px) {
+  .service_reviews .swiper-slide {
+    flex: 0 0 50%;
+  }
+}
+
+@media (max-width: 480px) {
+  .service_reviews .swiper-slide {
+    flex: 0 0 80%;
+  }
+}
