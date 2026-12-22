@@ -1,0 +1,247 @@
+/* Амбар — токены новых страниц. Источник: ds/design-system.md, раздел 12: файл собирается скриптом, вручную не править */
+:root {
+  /* ===== Слой 1 — палитра. В CSS страницы не используется ===== */
+  --brnd-red-80: #d92d2b;
+  --brnd-red-90: #b21412;
+
+  --brnd-blue-90: #1f4159;
+  --brnd-blue-80: #345873;
+  --brnd-blue-70: #466f8c;
+  --brnd-blue-60: #547d99;
+  --brnd-blue-40: #8fb3cc;
+  --brnd-blue-30: #c0d9eb;
+  --brnd-blue-10: #ebf5fc;
+  --brnd-blue-05: #f7fbfc;
+
+  --brnd-green-80: #2db270;
+
+  --gray-90: #212a33;
+  --gray-80: #333940;
+  --gray-70: #626a73;
+  --gray-60: #9aa0a6;
+  --gray-50: #bdc2c7;
+  --gray-40: #d3d8de;
+  --gray-30: #e1e6eb;
+  --gray-20: #e9ebf0;
+  --gray-15: #edf0f5;
+  --gray-10: #f5f7fa;
+  --gray-05: #fafbfc;
+  --gray-00: #ffffff;
+
+  --blue-80: #068dc7;
+  --blue-10: #e8f8ff;
+  --green-80: #009940;
+  --red-70: #e62e00;
+
+  /* ===== Слой 2 — цвет: сущность → контекст → роль → состояние ===== */
+  --bg-bas: var(--gray-00);
+  --bg-alt: var(--gray-10); /* тема и новые */
+  --bg-ntral: var(--gray-15); /* тема и новые */
+  --bg-ntral-hov: var(--gray-30);
+  --bg-hilit: var(--brnd-blue-10); /* тема и новые */
+  --bg-hilit-soft: var(--brnd-blue-05);
+  --bg-scnd: var(--brnd-blue-80);
+  --bg-surf-bas: var(--gray-00);
+  --bg-surf-alt: var(--gray-10);
+  --bg-surf-alt-hov: var(--gray-15);
+  --bg-dis-alt: var(--gray-05);
+  --bg-prim: var(--brnd-red-80); /* тема и новые */
+  --bg-prim-hov: var(--brnd-red-90);
+  --bg-inv: var(--gray-90);
+  --bg-sys-inf: var(--blue-10);
+  --bg-trtia: var(--brnd-green-80);
+
+  --txt-bas: var(--gray-90); /* тема и новые */
+  --txt-sub: var(--gray-70); /* тема и новые */
+  --txt-dis: var(--gray-60);
+  --txt-scnd: var(--brnd-blue-80);
+  --txt-scnd-hov: var(--brnd-blue-90);
+  --txt-prim-hov: var(--brnd-red-80); /* тема и новые */
+  --txt-onclr: var(--gray-00); /* тема и новые */
+  --txt-sys-sucs: var(--green-80);
+  --txt-sys-err: var(--brnd-red-80);
+
+  --brdr-bas: var(--gray-30); /* тема и новые */
+  --brdr-dvdr: var(--gray-40);
+  --brdr-act-hov: var(--gray-40);
+  --brdr-cntrl: var(--brnd-blue-60);
+  --brdr-inp: var(--brnd-blue-30); /* тема и новые */
+  --brdr-inp-actv: var(--brnd-blue-40);
+  --brdr-dis: var(--gray-20);
+  --brdr-tab: var(--brnd-blue-80);
+  --brdr-sys-err: var(--brnd-red-80);
+
+  --icn-bas: var(--gray-80);
+  --icn-onclr: var(--gray-00); /* тема и новые */
+  --icn-scnd: var(--brnd-blue-70);
+  --icn-prim: var(--brnd-red-80);
+  --icn-sys-inf: var(--blue-80);
+  --icn-sys-sucs: var(--green-80);
+  --icn-sys-err: var(--red-70);
+
+  /* ===== Типографика: стиль (размер/интерлиньяж) и насыщенность — отдельно ===== */
+  --font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw-rg: 400;
+  --fw-md: 500;
+  --fw-sb: 600;
+  --fw-bd: 700;
+  --lh-xs: 1.4;
+  --lh-sm: 1.5;
+  --lh-lg: 1.7;
+  --lh-xl: 1.8;
+  --txt-h1: 42px/var(--lh-xs);
+  --txt-h2: 32px/var(--lh-sm);
+  --txt-h3: 22px/var(--lh-lg);
+  --txt-bd-lg: 20px/var(--lh-lg);
+  --txt-bd-md: 18px/var(--lh-lg);
+  --txt-bd-sm: 16px/var(--lh-xl);
+  --txt-nav: 17px/var(--lh-sm);
+  --txt-ovr: 15px/var(--lh-sm);
+  --txt-cap: 14px/var(--lh-xl);
+  --txt-cap-tight: 14px/var(--lh-sm);
+  --txt-cap-sm: 13px/var(--lh-sm);
+  --txt-bttn: 16px/var(--lh-sm);
+  --txt-bttn-sm: 14px/var(--lh-sm);
+  --txt-number-xl: 40px/var(--lh-xs);
+  --txt-number-lg: 26px/var(--lh-sm);
+  --txt-number-sm: 20px/var(--lh-sm);
+  --txt-price: 20px/var(--lh-lg);
+
+  /* ===== Шкала. Пиксели лежат только здесь ===== */
+  --sz-4xs: 4px;
+  --sz-3xs: 8px;
+  --sz-2xs: 12px;
+  --sz-xs: 16px;
+  --sz-md: 20px;
+  --sz-lg: 24px;
+  --sz-xl: 32px;
+  --sz-2xl: 40px;
+  --sz-3xl: 48px;
+  --sz-4xl: 56px;
+  --sz-5xl: 64px;
+
+  --pad-4xs: var(--sz-4xs);
+  --pad-3xs: var(--sz-3xs);
+  --pad-2xs: var(--sz-2xs);
+  --pad-xs: var(--sz-xs);
+  --pad-md: var(--sz-md);
+  --pad-lg: var(--sz-lg);
+  --pad-xl: var(--sz-xl);
+  --pad-2xl: var(--sz-2xl);
+  --pad-3xl: var(--sz-3xl);
+  --pad-4xl: var(--sz-4xl);
+  --pad-5xl: var(--sz-5xl);
+
+  --gap-4xs: var(--sz-4xs);
+  --gap-3xs: var(--sz-3xs);
+  --gap-2xs: var(--sz-2xs);
+  --gap-xs: var(--sz-xs);
+  --gap-md: var(--sz-md);
+  --gap-lg: var(--sz-lg);
+  --gap-xl: var(--sz-xl);
+  --gap-2xl: var(--sz-2xl);
+  --gap-3xl: var(--sz-3xl);
+  --gap-4xl: var(--sz-4xl);
+  --gap-5xl: var(--sz-5xl);
+
+  --marg-4xs: var(--sz-4xs);
+  --marg-3xs: var(--sz-3xs);
+  --marg-2xs: var(--sz-2xs);
+  --marg-xs: var(--sz-xs);
+  --marg-md: var(--sz-md);
+  --marg-lg: var(--sz-lg);
+  --marg-xl: var(--sz-xl);
+  --marg-2xl: var(--sz-2xl);
+  --marg-3xl: var(--sz-3xl);
+  --marg-4xl: var(--sz-4xl);
+  --marg-5xl: var(--sz-5xl);
+
+  /* ===== Отступы — применение ===== */
+  --marg-page: var(--marg-lg);
+  --marg-blk: var(--marg-5xl);
+  --marg-sticky: 100px; /* значение темы: под фиксированной шапкой, в шкалу не входит */
+  --marg-sticky-bottom: var(--gap-lg);
+  --gap-title: var(--gap-xl);
+  --gap-lead: var(--gap-3xs);
+  --gap-stack: var(--gap-3xl);
+  --gap-title-lg: var(--gap-3xl);
+  --gap-stack-lg: var(--gap-5xl);
+  --gap-grid: var(--gap-md);
+  --gap-form: var(--gap-xs);
+  --gap-txt: var(--gap-xs);
+  --pad-crd: var(--pad-md);
+  --pad-crd-sm: var(--pad-xs);
+  --pad-crd-lg: var(--pad-xl);
+  --pad-band: var(--pad-2xl);
+  --pad-pnl: var(--pad-2xl);
+
+  /* ===== Радиусы ===== */
+  --rad-xs: 4px;
+  --rad-sm: 8px;
+  --rad-md: 12px;
+  --rad-pill: 24px;
+  --rad-bdg: var(--rad-xs);
+  --rad-bttn: var(--rad-sm);
+  --rad-inp: var(--rad-sm);
+  --rad-crd: var(--rad-md);
+
+  /* ===== Размеры — применение ===== */
+  --sz-icn-xs: var(--sz-xs);
+  --sz-icn-sm: var(--sz-md);
+  --sz-icn-md: var(--sz-lg);
+  --sz-icn-lg: var(--sz-3xl);
+  --sz-chk: var(--sz-lg);
+  --sz-inp: var(--sz-3xl);
+  --sz-bttn: var(--sz-4xl);
+  --sz-bttn-lg: var(--sz-4xl);
+  --sz-cntrl: var(--sz-3xl);
+  --sz-labl: 136px;
+
+  /* ===== Тени и движение ===== */
+  --shadow-card: 0 8px 24px rgba(36, 75, 90, 0.08);
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-action: 0 6px 16px rgba(217, 45, 43, 0.18);
+  --shadow-popover: 0 18px 42px rgba(29, 46, 61, 0.2);
+  --transition: 0.2s ease;
+  --transition-transform: 0.25s ease;
+  --hover-lift: translateY(-2px);
+}
+
+@media (max-width: 1200px) {
+  :root {
+    --txt-h1: 32px/var(--lh-sm);
+  }
+}
+
+@media (max-width: 975px) {
+  :root {
+    --marg-blk: var(--marg-3xl);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --txt-h2: 24px/var(--lh-lg);
+    --txt-bd-lg: 18px/var(--lh-lg);
+    --txt-bd-md: 17px/var(--lh-xl);
+    --txt-h3: 20px/var(--lh-lg);
+    --txt-number-xl: 32px/var(--lh-sm);
+    --txt-number-lg: 24px/var(--lh-lg);
+    --txt-price: 18px/var(--lh-lg);
+    --marg-blk: var(--marg-2xl);
+    --gap-title: var(--gap-lg);
+    --gap-stack: var(--gap-xl);
+    --gap-title-lg: var(--gap-xl);
+    --gap-stack-lg: var(--gap-2xl);
+    --gap-grid: var(--gap-xs);
+    --gap-form: var(--gap-3xs);
+    --gap-txt: var(--gap-3xs);
+    --pad-crd: var(--pad-xs);
+    --pad-crd-sm: var(--pad-2xs);
+    --pad-crd-lg: var(--pad-lg);
+    --pad-band: var(--pad-lg);
+    --pad-pnl: var(--pad-lg);
+    --sz-icn-lg: var(--sz-xl);
+    --sz-bttn-lg: var(--sz-3xl);
+  }
+}
